@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SysCards Manager · Revised Card</title>
+<style>
+:root{--bg:#07111d;--panel:#101e2c;--panel2:#15283a;--line:#29445c;--blue:#55baff;--cyan:#9be1ff;--text:#edf6ff;--muted:#9bb0c3;--danger:#ff7474}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#132b42 0,#07111d 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid #376080;background:#17334a;color:var(--text);border-radius:9px;padding:9px 13px}button:hover{border-color:var(--blue);background:#204663}button.primary{background:linear-gradient(135deg,#176aa1,#174b75);border-color:#55baff}button.danger{border-color:#85434a;color:#ffc0c0;background:#3a2028}button:disabled{opacity:.45;cursor:not-allowed}
+header{height:auto;min-height:68px;padding:14px 22px;margin-top:18px;border-top:1px solid #27445c;background:#091724eF;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;top:auto;z-index:1;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:38px;height:38px;border:1px solid var(--blue);border-radius:11px;display:grid;place-items:center;color:var(--cyan);font-weight:800;box-shadow:0 0 18px #319bd944}.brand h1{font-size:19px;margin:0;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+header .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-status{font-size:11px;color:var(--muted);padding:0 5px;white-space:nowrap}.save-status::before{content:'●';color:#62d69b;margin-right:6px}.save-status.error::before{color:#ff7474}
+main{max-width:1440px;margin:auto;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px}
+.panel{background:linear-gradient(160deg,#122438f2,#0c1926f5);border:1px solid var(--line);border-radius:15px;box-shadow:0 14px 35px #0004}
+.sidebar{padding:16px;height:fit-content;position:sticky;top:88px}.section-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.16em;margin:2px 0 12px}.deck-list{display:grid;gap:7px}.deck-item{display:flex;align-items:center;gap:7px}.deck-item button{flex:1;text-align:left;background:transparent;border-color:transparent;padding:10px}.deck-item button.selected{background:#1c3c55;border-color:#376080}.deck-count{font-size:11px;color:var(--muted);white-space:nowrap}
+.content{min-width:0}.toolbar{padding:15px 17px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;margin-bottom:0}.toolbar h2{margin:0;font-size:20px}.toolbar p{margin:3px 0 0;color:var(--muted);font-size:13px}.toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.active-panel{padding:14px 16px;margin-bottom:16px;border-color:#397da5;background:linear-gradient(120deg,#102d43,#102033)}.active-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.active-head strong{letter-spacing:.08em;text-transform:uppercase;color:#bce8ff}.active-head span{color:var(--muted);font-size:12px}.active-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.active-slot{min-height:94px;border:1px dashed #47718e;border-radius:10px;background:#07182788;display:flex;align-items:center;justify-content:center;position:relative;padding:5px;color:#7895aa;font-size:12px;text-align:center}.active-slot.filled{border-style:solid;border-color:#5baee0;background:#16354b}.active-slot img{width:100%;height:88px;object-fit:contain;border-radius:6px}.active-slot .remove{position:static;align-self:stretch;width:100%;margin-top:2px;padding:5px 8px;border-radius:7px;background:#351d27;border-color:#8e4d58;font-size:12px;z-index:2}.active-slot .slot-name{position:absolute;left:5px;right:5px;bottom:4px;background:#07111ddd;border-radius:4px;font-size:10px;padding:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hint{font-size:12px;color:var(--muted);margin:9px 0 0}.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:15px}.card-tile{padding:9px;position:relative;transition:.15s;border:1px solid var(--line);border-radius:13px;background:#0e1c2a;min-width:0}.card-tile.dragging{opacity:.35}.mini-preview{width:100%;aspect-ratio:2/3;position:relative;background:#03080d;border-radius:7px;overflow:hidden;container-type:inline-size}.mini-preview>img{width:100%;height:100%;object-fit:contain;display:block}.mini-preview .overlay-field{font-size:clamp(6px,1vw,9px)}.card-name{font-weight:650;margin:8px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-sub{font-size:11px;color:var(--muted);margin:0 2px 8px}.tile-actions{display:flex;gap:6px;align-items:stretch}.tile-actions button{padding:6px 8px;font-size:12px}.tile-actions .edit-btn{flex:0 0 auto;padding:6px 10px}.tile-actions .active-btn{flex:1;min-width:0;white-space:nowrap}.tile-actions .delete-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:6px 8px}.empty{padding:55px 20px;text-align:center;color:var(--muted);border:1px dashed #34516a;border-radius:14px}.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+.drop-active{outline:2px dashed var(--cyan);outline-offset:4px}
+.modal-backdrop{position:fixed;inset:0;background:#020812cc;z-index:30;display:none;align-items:center;justify-content:center;padding:16px}.modal-backdrop.open{display:flex}.modal{width:min(980px,100%);max-height:92vh;overflow:auto;background:#0d1b29;border:1px solid #3b6482;border-radius:16px;box-shadow:0 25px 90px #000a}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0d1b29;z-index:2}.modal-head h3{margin:0}.modal-body{padding:18px}.editor-layout{display:grid;grid-template-columns:minmax(230px, .9fr) minmax(260px,1.1fr);gap:20px}.preview-wrap{background:#03080d;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:flex-start;justify-content:center}.preview{width:min(100%,360px);aspect-ratio:2/3;position:relative;container-type:inline-size}.preview>img{width:100%;height:100%;object-fit:contain;display:block}.overlay-field{position:absolute;transform:translate(-50%,-50%);width:70%;text-align:center;color:#101820;font-weight:700;text-shadow:0 1px 1px #fff8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(8px,2.1vw,13px);pointer-events:none}.overlay-field.name{left:53%;top:3.2%;width:55%;text-align:center}.overlay-field.header{left:53%;top:3.2%;width:53%;text-align:center}.overlay-field.info{left:50%;top:46%;width:86%;white-space:normal}.overlay-field.efc{left:47%;top:56.8%;width:10%;text-align:right}.overlay-field.pow{left:50%;top:66.2%;width:24%}.overlay-field.vel{left:50%;top:76.2%;width:24%}.overlay-field.fcs{left:50%;top:84%;width:20%}.overlay-field.res{left:50%;top:91.8%;width:22%}.overlay-field.tag{left:50%;top:97.4%;width:40%}
+/* Proportional value positioning: offsets are relative to each card's own width. */
+.preview .overlay-field.efc,
+.mini-preview .overlay-field.efc,
+.active-mini .overlay-field.efc,
+.viewer-card .overlay-field.efc {
+  left: calc(47% + 0.556cqw + 2px);
+  top: calc(56.8% - 2.222cqw);
+  width: 20%;
+  text-align: center;
+  font-size: 6.6cqw;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  z-index: 2;
+}
+.preview .overlay-field.fcs,
+.mini-preview .overlay-field.fcs,
+.active-mini .overlay-field.fcs,
+.viewer-card .overlay-field.fcs {
+  top: calc(84% - 1.389cqw);
+}
+.preview .overlay-field.res,
+.mini-preview .overlay-field.res,
+.active-mini .overlay-field.res,
+.viewer-card .overlay-field.res {
+  top: calc(91.8% - 1.944cqw);
+}
+.preview .overlay-field.tag,
+.mini-preview .overlay-field.tag,
+.active-mini .overlay-field.tag,
+.viewer-card .overlay-field.tag {
+  top: calc(97.4% - 0.926cqw);
+}
+/* Keep the Active card artwork and its overlays on the same responsive canvas. */
+.active-mini{display:block;width:100%;height:auto;aspect-ratio:2/3;min-height:0;flex:0 0 auto;position:relative;container-type:inline-size;}
+.active-mini>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;}
+.preview .overlay-field.vel,
+.mini-preview .overlay-field.vel,
+.active-mini .overlay-field.vel,
+.viewer-card .overlay-field.vel{top:calc(76.2% - 0.556cqw)}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:#b4c9da}.field input,.field textarea,.field select{width:100%;border:1px solid #35536b;background:#071521;color:var(--text);border-radius:8px;padding:9px}.field textarea{min-height:75px;resize:vertical}.field small{color:var(--muted);font-size:11px}.modal-foot{display:flex;justify-content:space-between;gap:8px;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap}.modal-foot .right{display:flex;gap:8px}
+#fileInput,#backupInput{display:none}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#173b52;border:1px solid #58b9eb;padding:10px 16px;border-radius:10px;z-index:50;display:none;box-shadow:0 8px 30px #0008}.toast.show{display:block}
+
+/* Version 2: top active gallery, direct field editing, and original-size viewer */
+.active-top{max-width:1440px;margin:18px auto 0;padding:18px 20px;width:calc(100% - 44px);position:relative;top:auto;z-index:1}
+.active-slots{grid-template-columns:repeat(5,minmax(150px,1fr));gap:14px;align-items:start}
+.active-slot{aspect-ratio:auto;min-height:0;padding:7px;overflow:visible;cursor:zoom-in;max-height:none;display:flex;flex-direction:column;justify-content:flex-start;gap:6px}
+.active-slot img{width:100%;height:100%;object-fit:contain;background:#03080d}.active-mini{width:100%;height:auto;flex:0 0 auto;aspect-ratio:2/3;position:relative;overflow:hidden;background:#03080d;border-radius:6px;container-type:inline-size}.active-mini .overlay-field{font-size:3.6cqw;pointer-events:none}.active-mini .side-field{border:0;background:transparent;min-height:3%;font-size:2.6cqw}
+.active-slot .slot-name{position:static;left:auto;right:auto;bottom:auto;width:100%;flex:0 0 auto;font-size:12px;line-height:1.3;padding:4px 5px;background:#07111ddd;border-radius:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.active-slot:not(.filled){aspect-ratio:2/3;justify-content:center}
+main{padding-top:18px}
+.overlay-field.side-field{pointer-events:auto;cursor:text;border:1px dashed #3d88ad88;border-radius:4px;min-height:4%;font-size:clamp(7px,1.5vw,11px);background:#ffffff12}
+.overlay-field.side-field:empty:after{content:'+';opacity:.28}
+.overlay-field.side-field:focus{outline:2px solid #37a9ef;background:#dff5ffcc}
+.overlay-field.left1{left:19%;top:56.5%;width:29%}.overlay-field.left2{left:19%;top:66.2%;width:29%}.overlay-field.left3{left:19%;top:76.1%;width:29%}
+.overlay-field.right1{left:81%;top:56.5%;width:29%}.overlay-field.right2{left:81%;top:66.2%;width:29%}.overlay-field.right3{left:81%;top:76.1%;width:29%}
+.overlay-field.blockL1{left:9%;top:91.8%;width:15%;text-align:center}.overlay-field.blockL2{left:27%;top:91.8%;width:17%;text-align:center}.overlay-field.blockR1{left:73%;top:91.8%;width:17%;text-align:center}.overlay-field.blockR2{left:91%;top:91.8%;width:15%;text-align:center}
+.preview .overlay-field{pointer-events:auto;cursor:text;font-size:3.6cqw}.preview .overlay-field:not(.side-field){border-radius:3px}.preview .overlay-field:focus{outline:2px solid #168bd0;background:#e6f6ffcc}
+/* Inline card editor: inputs sit directly over their matching card fields. */
+#editorModal .modal{width:min(760px,100%);max-height:96vh}
+#editorModal .editor-layout{grid-template-columns:minmax(0,1fr)}
+#editorModal .editor-layout>div:nth-child(2){display:none}
+#editorModal .preview-wrap{padding:12px}
+#editorModal .preview{width:min(100%,520px)}
+#editorModal .editor-overlay-input{
+  display:block;box-sizing:border-box;margin:0;padding:1px 3px;
+  border:1px dashed #55baffaa;border-radius:4px;
+  background:#071521b8;color:#edf6ff;text-align:center;
+  font-family:inherit;font-weight:700;line-height:1.15;
+  transform:translate(-50%,-50%);outline:none;z-index:5;
+  pointer-events:auto;min-width:0;
+}
+#editorModal .editor-overlay-input:focus{
+  border:1px solid #55baff;background:#102d43ee;
+  box-shadow:0 0 0 2px #55baff55;
+}
+#editorModal textarea.editor-overlay-input{
+  resize:none;white-space:pre-wrap;text-align:center;
+  overflow:auto;font-weight:600;
+}
+#editorModal .editor-overlay-input.side-field{
+  min-height:4%;font-size:2.6cqw;text-align:center;
+}
+#editorModal .editor-overlay-input.info{
+  height:15%;font-size:2.8cqw;white-space:pre-wrap;
+}
+@media(max-width:800px){
+  #editorModal .preview{width:min(100%,440px)}
+  #editorModal .modal{max-height:98vh}
+}
+
+.mini-preview .overlay-field{pointer-events:auto;cursor:text;font-size:3.6cqw}.mini-preview .side-field{font-size:2.6cqw;min-height:3%;border:0;background:transparent}.mini-preview .left1{left:19%;top:56.5%;width:29%}.mini-preview .left2{left:19%;top:66.2%;width:29%}.mini-preview .left3{left:19%;top:76.1%;width:29%}.mini-preview .right1{left:81%;top:56.5%;width:29%}.mini-preview .right2{left:81%;top:66.2%;width:29%}.mini-preview .right3{left:81%;top:76.1%;width:29%}
+.mini-preview .blockL1{left:9%;top:91.8%;width:15%}.mini-preview .blockL2{left:27%;top:91.8%;width:17%}.mini-preview .blockR1{left:73%;top:91.8%;width:17%}.mini-preview .blockR2{left:91%;top:91.8%;width:15%}
+.card-tile{cursor:zoom-in}.card-tile button{cursor:pointer}.image-viewer{z-index:60;padding:0;background:#02060df2}.viewer-shell{width:100%;height:100%;display:flex;flex-direction:column;background:#03080d}.viewer-head{height:54px;flex:0 0 54px;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#0b1b2a;border-bottom:1px solid #34546e;color:#dff3ff}.viewer-scroll{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:12px}.viewer-card{position:relative;flex:none;align-self:flex-start;container-type:inline-size}.viewer-card>img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;flex:none}.viewer-card .overlay-field{font-size:3.6cqw}
+@media(max-width:800px){.active-top{width:calc(100% - 24px);margin:0 auto;padding:12px;top:0}.active-slots{display:flex;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}.active-slot{flex:0 0 min(42vw,190px);max-height:none;scroll-snap-align:start}main{padding-top:12px}}
+@media(max-width:430px){.active-slot{flex-basis:46vw}.viewer-scroll{justify-content:flex-start}}
+
+@media(max-width:800px){main{grid-template-columns:1fr;padding:12px}.sidebar{position:static}.deck-list{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.active-slots{gap:5px}.active-slot{min-height:76px}.active-slot img{height:68px}.active-slot .active-mini>img{height:100%;width:100%;}.editor-layout{grid-template-columns:1fr}.preview{width:min(100%,300px)}header{padding:12px}.brand h1{font-size:16px}}
+@media(max-width:430px){.cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.active-slots{grid-template-columns:repeat(5,minmax(0,1fr))}.active-slot{font-size:10px}.toolbar{align-items:flex-start}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+
+/* Keep Active in normal document flow in landscape, including Chrome Desktop Mode
+   where the CSS viewport may be wider than the mobile breakpoint. */
+@media (orientation: landscape) {
+  .active-top {
+    position: relative;
+    top: auto;
+    z-index: 1;
+  }
+}
+
+/* Landscape/mobile scrolling fix:
+   Keep the Active cards strip from occupying a sticky layer over the page.
+   Also make the editor's content independently scrollable in short viewports. */
+@media (max-width: 900px) and (orientation: landscape) {
+  html, body {
+    min-height: 100%;
+    height: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .active-top {
+    position: relative;
+    top: auto;
+    z-index: 1;
+    margin-top: 8px;
+  }
+  .active-slots {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .active-slot {
+    flex: 0 0 min(22vw, 150px);
+  }
+  main {
+    padding-top: 12px;
+  }
+  #editorModal.modal-backdrop {
+    align-items: flex-start;
+    overflow-y: auto;
+    padding: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  #editorModal .modal {
+    max-height: calc(100dvh - 12px);
+    max-height: calc(100vh - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #editorModal .modal-body {
+    overflow: visible;
+  }
+}
+
+
+/* Unified proportional SysCard template: pure % / cqw positioning so
+   editor inputs and all card overlays (mini, active, viewer) match at every zoom/scale. */
+#editorModal .preview > div.overlay-field {
+  display: none;
+}
+.preview .overlay-field, .mini-preview .overlay-field,
+.active-mini .overlay-field, .viewer-card .overlay-field,
+#editorModal .editor-overlay-input {
+  transform: translate(-50%, -50%);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+  line-height: 1.1;
+  font-size: 3.6cqw;
+}
+.preview .overlay-field, .mini-preview .overlay-field,
+.active-mini .overlay-field, .viewer-card .overlay-field {
+  pointer-events: none;
+}
+.preview .overlay-field.name, .mini-preview .overlay-field.name,
+.active-mini .overlay-field.name, .viewer-card .overlay-field.name,
+#editorModal .editor-overlay-input.name {
+  left: 23.04%;
+  top: 4.21%;
+  width: 38%;
+  height: 4.1%;
+  font-size: 3.36cqw;
+  text-align: center;
+  padding: 0 2px;
+  line-height: 1.1;
+}
+.preview .overlay-field.tag, .mini-preview .overlay-field.tag,
+.active-mini .overlay-field.tag, .viewer-card .overlay-field.tag,
+#editorModal .editor-overlay-input.tag {
+  left: 76.96%;
+  top: 4.21%;
+  width: 38%;
+  font-size: 3.36cqw;
+}
+.preview .overlay-field.info, .mini-preview .overlay-field.info,
+.active-mini .overlay-field.info, .viewer-card .overlay-field.info,
+#editorModal .editor-overlay-input.info {
+  left: 50%;
+  top: 48.65%;
+  width: 83%;
+  height: 5.5%;
+  font-size: 3.0cqw;
+  line-height: 1.15;
+  white-space: pre-wrap;
+  padding: 0 2px;
+}
+.preview .overlay-field.pow, .mini-preview .overlay-field.pow,
+.active-mini .overlay-field.pow, .viewer-card .overlay-field.pow,
+#editorModal .editor-overlay-input.pow {
+  left: 43.57%;
+  top: 57.2%;
+  width: 43%;
+}
+.preview .overlay-field.vel, .mini-preview .overlay-field.vel,
+.active-mini .overlay-field.vel, .viewer-card .overlay-field.vel,
+#editorModal .editor-overlay-input.vel {
+  left: 43.57%;
+  top: 66.4%;
+  width: 43%;
+}
+.preview .overlay-field.fcs, .mini-preview .overlay-field.fcs,
+.active-mini .overlay-field.fcs, .viewer-card .overlay-field.fcs,
+#editorModal .editor-overlay-input.fcs {
+  left: 43.57%;
+  top: 75.5%;
+  width: 43%;
+}
+.preview .overlay-field.powCircle, .mini-preview .overlay-field.powCircle,
+.active-mini .overlay-field.powCircle, .viewer-card .overlay-field.powCircle,
+#editorModal .editor-overlay-input.powCircle {
+  left: 12.07%;
+  top: 57.2%;
+  width: 14%;
+}
+.preview .overlay-field.velCircle, .mini-preview .overlay-field.velCircle,
+.active-mini .overlay-field.velCircle, .viewer-card .overlay-field.velCircle,
+#editorModal .editor-overlay-input.velCircle {
+  left: 12.07%;
+  top: 66.4%;
+  width: 14%;
+}
+.preview .overlay-field.fcsCircle, .mini-preview .overlay-field.fcsCircle,
+.active-mini .overlay-field.fcsCircle, .viewer-card .overlay-field.fcsCircle,
+#editorModal .editor-overlay-input.fcsCircle {
+  left: 12.07%;
+  top: 75.5%;
+  width: 14%;
+}
+.preview .overlay-field.efc, .mini-preview .overlay-field.efc,
+.active-mini .overlay-field.efc, .viewer-card .overlay-field.efc,
+#editorModal .editor-overlay-input.efc {
+  left: 81.43%;
+  top: 74.2%;
+  width: 19%;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  font-size: 6.91cqw;
+}
+.preview .overlay-field.softRes, .mini-preview .overlay-field.softRes,
+.active-mini .overlay-field.softRes, .viewer-card .overlay-field.softRes,
+#editorModal .editor-overlay-input.softRes {
+  left: 19.2%;
+  top: 86.60%;
+  width: 23%;
+}
+.preview .overlay-field.firmRes, .mini-preview .overlay-field.firmRes,
+.active-mini .overlay-field.firmRes, .viewer-card .overlay-field.firmRes,
+#editorModal .editor-overlay-input.firmRes {
+  left: 50%;
+  top: 86.60%;
+  width: 23%;
+}
+.preview .overlay-field.solidRes, .mini-preview .overlay-field.solidRes,
+.active-mini .overlay-field.solidRes, .viewer-card .overlay-field.solidRes,
+#editorModal .editor-overlay-input.solidRes {
+  left: 80.8%;
+  top: 86.60%;
+  width: 23%;
+}
+#editorModal .editor-overlay-input {
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px dashed #55baffaa;
+  border-radius: 4px;
+  background: #071521b8;
+  color: #edf6ff;
+  font-family: inherit;
+  outline: none;
+  z-index: 5;
+  pointer-events: auto;
+  min-width: 0;
+}
+#editorModal .editor-overlay-input::placeholder {
+  color: #9bb0c388;
+  font-weight: 500;
+}
+#editorModal .editor-overlay-input:focus {
+  border: 1px solid #55baff;
+  background: #102d43ee;
+  box-shadow: 0 0 0 2px #55baff55;
+}
+#editorModal textarea.editor-overlay-input {
+  resize: none;
+  white-space: pre-wrap;
+  text-align: center;
+  overflow: auto;
+  font-weight: 600;
+}
+#editorModal .editor-overlay-input.info { height: 5.5%; font-size: 3.0cqw; }
+#editorModal .editor-overlay-input.name { height: 4.1%; font-size: 3.36cqw; text-align: center; white-space: nowrap; overflow: hidden; }
+#editorModal .editor-overlay-input.tag { height: 4.1%; font-size: 3.36cqw; }
+</style>
+
+</head>
+<body>
+<input id="fileInput" type="file" accept="image/*" multiple>
+<input id="backupInput" type="file" accept="application/json,.json">
+<section class="panel active-panel active-top" id="activePanel">
+  <div class="active-head"><strong>◉ Active cards</strong><span id="activeCount">0 / 5 in play</span></div>
+  <div id="activeSlots" class="active-slots"></div>
+  <p class="hint">Tap an active card to view its edited version at original size. Use “Remove” to take it out of Active. Drag cards here or use “Activate”.</p>
+</section>
+<main>
+  <section class="content">
+    <div id="cardsArea"></div>
+    <div class="panel toolbar">
+      <div><h2 id="deckTitle">My Deck</h2><p id="deckMeta">0 cards</p></div>
+      <div class="toolbar-actions"><button id="addDeckCardBtn" class="primary">＋ Add cards</button><button id="sortBtn">Sort A–Z</button></div>
+    </div>
+  </section>
+  <aside class="panel sidebar">
+    <div class="section-title">Your decks</div>
+    <div id="deckList" class="deck-list"></div>
+    <div style="margin-top:16px;display:grid;gap:7px"><button id="renameDeckBtn" style="width:100%">Rename selected deck</button><button id="deleteDeckBtn" class="danger" style="width:100%">Delete selected deck</button></div>
+    <p class="hint">Cards are saved automatically on this device. Use Backup to create a portable file to share with another player, or Restore to load one.</p>
+  </aside>
+</main>
+<header>
+  <div class="brand"><div class="logo">SC</div><div><h1>SysCards Manager</h1><small>Deck &amp; Entity Control</small></div></div>
+  <div class="actions">
+    <button id="importBtn" class="primary">＋ Import cards</button>
+    <button id="newDeckBtn">＋ New deck</button>
+    <span id="saveStatus" class="save-status" role="status">Starting storage…</span>
+    <button id="exportBtn">Backup</button>
+    <button id="importBackupBtn">Restore</button>
+  </div>
+</header>
+
+<div class="modal-backdrop" id="editorModal">
+ <div class="modal">
+  <div class="modal-head"><h3 id="editorTitle">Edit card</h3><button id="closeEditor">✕</button></div>
+  <div class="modal-body">
+   <div class="editor-layout">
+    <div><div class="preview-wrap"><div class="preview" id="cardPreview">
+      <img id="previewImage" alt="Card preview">
+      <div class="overlay-field name" data-overlay="name"></div>
+      <div class="overlay-field tag" data-overlay="tag"></div>
+      <div class="overlay-field info" data-overlay="info"></div>
+      <div class="overlay-field pow" data-overlay="pow"></div>
+      <div class="overlay-field vel" data-overlay="vel"></div>
+      <div class="overlay-field fcs" data-overlay="fcs"></div>
+      <div class="overlay-field powCircle" data-overlay="powCircle"></div>
+      <div class="overlay-field velCircle" data-overlay="velCircle"></div>
+      <div class="overlay-field fcsCircle" data-overlay="fcsCircle"></div>
+      <div class="overlay-field efc" data-overlay="efc"></div>
+      <div class="overlay-field softRes" data-overlay="softRes"></div>
+      <div class="overlay-field firmRes" data-overlay="firmRes"></div>
+      <div class="overlay-field solidRes" data-overlay="solidRes"></div>
+    </div></div><p class="hint">Preview overlays are a visual guide. The original imported image is preserved.</p></div>
+    <div>
+     <div class="form-grid">
+      <div class="field"><label for="editName">Name / type</label><input id="editName" placeholder="Card name or type"></div>
+      <div class="field"><label for="editTag"># / ID</label><input id="editTag" placeholder="Card number or ID"></div>
+      <div class="field full"><label for="editInfo">Info</label><textarea id="editInfo" placeholder="Short card description..."></textarea></div>
+      <div class="field"><label for="editPow">POW value</label><input id="editPow" placeholder="Value"></div>
+      <div class="field"><label for="editVel">VEL value</label><input id="editVel" placeholder="Value"></div>
+      <div class="field"><label for="editFcs">FCS value</label><input id="editFcs" placeholder="Value"></div>
+      <div class="field"><label for="editPowCircle">POW circle</label><input id="editPowCircle" placeholder="POW"></div>
+      <div class="field"><label for="editVelCircle">VEL circle</label><input id="editVelCircle" placeholder="VEL"></div>
+      <div class="field"><label for="editFcsCircle">FCS circle</label><input id="editFcsCircle" placeholder="FCS"></div>
+      <div class="field"><label for="editEfc">#EFC (%)</label><input id="editEfc" placeholder="e.g. 75%"></div>
+      <div class="field"><label for="editSoftRes">Soft resistance</label><input id="editSoftRes" placeholder="Value"></div>
+      <div class="field"><label for="editFirmRes">Firm resistance</label><input id="editFirmRes" placeholder="Value"></div>
+      <div class="field"><label for="editSolidRes">Solid resistance</label><input id="editSolidRes" placeholder="Value"></div>
+      <div class="field full"><label for="editDeck">Deck</label><select id="editDeck"></select></div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="modal-foot"><button id="deleteCardBtn" class="danger">Delete card</button><div class="right"><button id="cancelEditor">Cancel</button><button id="saveCardBtn" class="primary">Save changes</button></div></div>
+ </div>
+</div>
+<div class="modal-backdrop image-viewer" id="imageViewer" aria-label="Original card image viewer">
+ <div class="viewer-shell"><div class="viewer-head"><span id="viewerTitle">Card preview · tap anywhere to close</span></div><div class="viewer-scroll" id="viewerScroll"><div class="viewer-card" id="viewerCard"></div></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const DBKEY='syscards-manager-v1', IDB_NAME='syscards-manager-db', IDB_STORE='appState';
+let state={decks:[],cards:[],active:{}}, selectedDeck=null, editingId=null, draggedId=null, dbPromise=null, saveQueue=Promise.resolve();
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2400)}
+function setSaveStatus(message,isError=false){const el=$('saveStatus');if(!el)return;el.textContent=message;el.classList.toggle('error',!!isError)}
+function openDatabase(){
+ if(!('indexedDB' in window))return Promise.reject(new Error('IndexedDB is unavailable'));
+ if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open(IDB_NAME,1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(IDB_STORE))db.createObjectStore(IDB_STORE)};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Could not open database'));
+ });
+ return dbPromise;
+}
+function writeStateToIDB(snapshot){return openDatabase().then(db=>new Promise((resolve,reject)=>{
+ const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).put(snapshot,'current');
+ tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('Database write failed'));tx.onabort=()=>reject(tx.error||new Error('Database write aborted'));
+ }));}
+function readStateFromIDB(){return openDatabase().then(db=>new Promise((resolve,reject)=>{
+ const tx=db.transaction(IDB_STORE,'readonly'),req=tx.objectStore(IDB_STORE).get('current');
+ req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error||new Error('Database read failed'));
+ }));}
+function save(){
+ const snapshot=JSON.parse(JSON.stringify(state));
+ setSaveStatus('Saving…');
+ saveQueue=saveQueue.then(()=>writeStateToIDB(snapshot)).then(()=>setSaveStatus('Saved on this device')).catch(err=>{
+  console.error('Auto-save failed:',err);
+  try{localStorage.setItem(DBKEY,JSON.stringify(snapshot));setSaveStatus('Saved (browser fallback)',false)}
+  catch(e){setSaveStatus('Save failed — create a backup',true);toast('Automatic save failed. Please create a backup now.')}
+ });
+ return saveQueue;
+}
+async function load(){
+ setSaveStatus('Loading…');
+ try{
+  let v=await readStateFromIDB();
+  if(!v){
+   try{const legacy=JSON.parse(localStorage.getItem(DBKEY)||'null');if(legacy&&Array.isArray(legacy.decks)&&Array.isArray(legacy.cards)){v=legacy;await writeStateToIDB(v);localStorage.removeItem(DBKEY)}}catch(migrationError){console.warn('Legacy storage migration:',migrationError)}
+  }
+  if(v&&Array.isArray(v.decks)&&Array.isArray(v.cards))state=v;
+  setSaveStatus('Saved on this device');
+ }catch(err){
+  console.warn('IndexedDB unavailable; trying browser storage:',err);
+  try{const legacy=JSON.parse(localStorage.getItem(DBKEY)||'null');if(legacy&&Array.isArray(legacy.decks)&&Array.isArray(legacy.cards))state=legacy;setSaveStatus('Browser storage fallback',true)}catch(e){setSaveStatus('Storage unavailable',true)}
+ }
+ if(!state.decks.length){const id=uid();state.decks=[{id,name:'General'}];selectedDeck=id;await save()}else selectedDeck=state.decks[0].id;
+ state.active ||= {};render();
+}
+function deckCards(id){return state.cards.filter(c=>c.deckId===id)}
+function fitViewerCard(){
+ const wrap=$('viewerCard'),im=wrap.querySelector('img'),scroll=$('viewerScroll');
+ if(!im||!im.naturalWidth||!im.naturalHeight)return;
+ const availableWidth=Math.max(1,scroll.clientWidth-24),availableHeight=Math.max(1,scroll.clientHeight-24);
+ const scale=Math.min(1,availableWidth/im.naturalWidth,availableHeight/im.naturalHeight);
+ const width=Math.round(im.naturalWidth*scale),height=Math.round(im.naturalHeight*scale);
+ wrap.style.width=width+'px';wrap.style.height=height+'px';
+ im.style.width='100%';im.style.height='100%';im.style.maxWidth='100%';im.style.maxHeight='100%';
+}
+function showOriginal(card){
+ if(!card)return;
+ const wrap=$('viewerCard');wrap.innerHTML='';
+ const im=document.createElement('img');im.alt='Edited card fitted to the screen';im.src=card.image;
+ im.onload=fitViewerCard;
+ wrap.append(im);addCardOverlays(wrap,card);
+ $('viewerTitle').textContent=(card.fields?.name||card.originalName||'Card')+' · tap anywhere to close';
+ $('imageViewer').classList.add('open');
+ requestAnimationFrame(fitViewerCard);
+}
+function closeViewer(){$('imageViewer').classList.remove('open');$('viewerCard').innerHTML='';$('viewerCard').style.width='';$('viewerCard').style.height=''}
+window.addEventListener('resize',()=>{if($('imageViewer').classList.contains('open'))fitViewerCard()});
+function activeIds(id=selectedDeck){return state.active[id]||[]}
+function render(){
+ const list=$('deckList');list.innerHTML='';
+ state.decks.forEach(d=>{const row=document.createElement('div');row.className='deck-item';const b=document.createElement('button');b.textContent=d.name;b.className=d.id===selectedDeck?'selected':'';b.onclick=()=>{selectedDeck=d.id;render()};const n=document.createElement('span');n.className='deck-count';n.textContent=deckCards(d.id).length;b.append(b?document.createTextNode(''):document.createTextNode(''));row.append(b,n);list.append(row)});
+ const deck=state.decks.find(d=>d.id===selectedDeck);$('deckTitle').textContent=deck?deck.name:'No deck selected';$('deckMeta').textContent=deckCards(selectedDeck).length+' cards · '+activeIds().length+' active';
+ $('activeCount').textContent=activeIds().length+' / 5 in play';renderActive();renderCards();
+}
+function syncAspect(container,im){
+ const apply=()=>{if(im.naturalWidth&&im.naturalHeight)container.style.aspectRatio=im.naturalWidth+' / '+im.naturalHeight};
+ if(im.complete)apply(); else im.addEventListener('load',apply,{once:true});
+}
+function addCardOverlays(container,card,includeEfc=true){
+ const f=card.fields||{};
+ const keys=['name','tag','info','pow','vel','fcs','powCircle','velCircle','fcsCircle','efc','softRes','firmRes','solidRes'];
+ keys.forEach(key=>{
+  const ov=document.createElement('div');
+  ov.dataset.overlay=key;ov.className='overlay-field '+key+(['left1','left2','left3','right1','right2','right3','blockL1','blockR1','blockL2','blockR2'].includes(key)?' side-field':'');
+  ov.textContent=f[key]||(key==='firmRes'?f.res:'')||'';
+  container.append(ov);
+ });
+}
+function renderActive(){
+ const box=$('activeSlots');box.innerHTML='';for(let i=0;i<5;i++){const id=activeIds()[i],card=state.cards.find(c=>c.id===id);const slot=document.createElement('div');slot.className='active-slot'+(card?' filled':'');slot.dataset.slot=i;
+ if(card){
+  const mini=document.createElement('div');mini.className='mini-preview active-mini';
+  const im=document.createElement('img');im.src=card.image;im.alt=card.fields.name||'Active card';
+  syncAspect(mini,im);mini.append(im);addCardOverlays(mini,card);slot.append(mini);
+  const name=document.createElement('div');name.className='slot-name';name.textContent=card.fields.name||'Untitled card';slot.append(name);
+  const remove=document.createElement('button');remove.className='remove danger';remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label','Remove '+(card.fields.name||'card')+' from Active');
+  remove.addEventListener('click',e=>{e.stopPropagation();removeActive(card.id)});
+  slot.append(remove);slot.title='Tap card to view edited version at original size';
+  slot.addEventListener('click',e=>{if(!e.target.closest('button'))showOriginal(card)});
+ }
+ else slot.textContent='＋ Empty slot';
+ slot.addEventListener('dragover',e=>{e.preventDefault();slot.classList.add('drop-active')});slot.addEventListener('dragleave',()=>slot.classList.remove('drop-active'));slot.addEventListener('drop',e=>{e.preventDefault();slot.classList.remove('drop-active');if(draggedId)addActive(draggedId,i)});
+ box.append(slot)}
+}
+function renderCards(){
+ const area=$('cardsArea');area.innerHTML='';const cards=deckCards(selectedDeck);
+ if(!cards.length){const e=document.createElement('div');e.className='empty';e.innerHTML='<b>This deck is empty</b>Import one or more card images to get started.';area.append(e);return}
+ const grid=document.createElement('div');grid.className='cards-grid';
+ cards.forEach(c=>{const tile=document.createElement('article');tile.className='card-tile';tile.draggable=true;tile.addEventListener('dragstart',()=>{draggedId=c.id;tile.classList.add('dragging')});tile.addEventListener('dragend',()=>{draggedId=null;tile.classList.remove('dragging')});tile.addEventListener('click',e=>{if(e.target.closest('button'))return;showOriginal(c)});
+ const mini=document.createElement('div');mini.className='mini-preview';const im=document.createElement('img');im.src=c.image;im.alt=c.fields.name||'Card';im.loading='lazy';syncAspect(mini,im);mini.append(im);addCardOverlays(mini,c);mini.querySelectorAll('.overlay-field').forEach(ov=>{const key=ov.classList[1];ov.title='Tap to edit '+key;ov.addEventListener('click',e=>{e.stopPropagation();openEditor(c.id,key)})});tile.append(mini);
+ const nm=document.createElement('div');nm.className='card-name';nm.textContent=c.fields.name||c.originalName||'Untitled card';tile.append(nm);
+ const sub=document.createElement('div');sub.className='card-sub';sub.textContent=activeIds().includes(c.id)?'● Active':'Card';tile.append(sub);
+ const actions=document.createElement('div');actions.className='tile-actions';const edit=document.createElement('button');edit.className='edit-btn';edit.textContent='Edit';edit.onclick=e=>{e.stopPropagation();openEditor(c.id)};const act=document.createElement('button');act.className='active-btn';act.textContent=activeIds().includes(c.id)?'In play':'Activate';act.disabled=activeIds().includes(c.id)||activeIds().length>=5;act.onclick=e=>{e.stopPropagation();addActive(c.id)};const del=document.createElement('button');del.className='danger delete-btn';del.type='button';del.title='Delete card';del.setAttribute('aria-label','Delete card');del.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';del.onclick=e=>{e.stopPropagation();deleteCardById(c.id)};actions.append(edit,act,del);tile.append(actions);grid.append(tile)});
+ area.append(grid);
+}
+function addActive(id,slotIndex){const card=state.cards.find(c=>c.id===id);if(!card)return;if(card.deckId!==selectedDeck){toast('Move to this deck first');return}let a=activeIds().filter(x=>x!==id);if(a.length>=5){toast('Active field is full (5 cards maximum)');return}if(Number.isInteger(slotIndex))a.splice(Math.min(slotIndex,a.length),0,id);else a.push(id);state.active[selectedDeck]=a.slice(0,5);save();render()}
+function removeActive(id){state.active[selectedDeck]=activeIds().filter(x=>x!==id);save();render();toast('Removed from Active')}
+function openEditor(id,focusKey=null){const c=state.cards.find(x=>x.id===id);if(!c)return;editingId=id;const f=c.fields||{};$('editorTitle').textContent='Edit card';$('previewImage').src=c.image;syncAspect($('cardPreview'),$('previewImage'));
+ const map={name:'editName',tag:'editTag',info:'editInfo',pow:'editPow',vel:'editVel',fcs:'editFcs',powCircle:'editPowCircle',velCircle:'editVelCircle',fcsCircle:'editFcsCircle',efc:'editEfc',softRes:'editSoftRes',firmRes:'editFirmRes',solidRes:'editSolidRes'};Object.entries(map).forEach(([k,v])=>$(v).value=f[k]||'');
+ const sel=$('editDeck');sel.innerHTML='';state.decks.forEach(d=>{const o=document.createElement('option');o.value=d.id;o.textContent=d.name;sel.append(o)});sel.value=c.deckId;
+ Object.entries(map).forEach(([k,v])=>$(v).oninput=()=>updatePreview());
+ updatePreview();
+ const preview=$('cardPreview');
+ preview.querySelectorAll('.editor-overlay-input').forEach(el=>el.remove());
+ Object.entries(map).forEach(([key,targetId])=>{
+  const field=(key==='info'||key==='name')?document.createElement('textarea'):document.createElement('input');
+  if(key!=='info'&&key!=='name')field.type='text';
+  if(key==='name')field.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+  field.className='overlay-field editor-overlay-input '+key+
+   (['left1','left2','left3','right1','right2','right3','blockL1','blockR1','blockL2','blockR2'].includes(key)?' side-field':'');
+  const labels={name:'Name / type',tag:'# / ID',info:'Info',pow:'POW',vel:'VEL',fcs:'FCS',powCircle:'POW',velCircle:'VEL',fcsCircle:'FCS',efc:'#EFC',softRes:'Soft',firmRes:'Firm',solidRes:'Solid'};
+  field.value=$(targetId).value;
+  field.placeholder=labels[key]||key;
+  field.setAttribute('aria-label',labels[key]||key);
+  field.title='Edit '+(key==='efc'?'#efc':key);
+  field.addEventListener('input',()=>{$(targetId).value=field.value;updatePreview()});
+  preview.append(field);
+ });
+ $('editorModal').classList.add('open');
+ if(focusKey&&map[focusKey]){const inlineField=preview.querySelector('.editor-overlay-input.'+focusKey);setTimeout(()=>inlineField?.focus(),80)}
+}
+function updatePreview(){
+ const vals={name:$('editName').value,tag:$('editTag').value,info:$('editInfo').value,
+ pow:$('editPow').value,vel:$('editVel').value,fcs:$('editFcs').value,powCircle:$('editPowCircle').value,velCircle:$('editVelCircle').value,fcsCircle:$('editFcsCircle').value,efc:$('editEfc').value,
+ softRes:$('editSoftRes').value,firmRes:$('editFirmRes').value,solidRes:$('editSolidRes').value};
+ Object.entries(vals).forEach(([k,v])=>{const el=document.querySelector('#cardPreview [data-overlay="'+k+'"]');if(el)el.textContent=v});
+}
+function closeEditor(){$('editorModal').classList.remove('open');editingId=null}
+function saveEditor(){
+ const c=state.cards.find(x=>x.id===editingId);if(!c)return;
+ const oldDeck=c.deckId,newDeck=$('editDeck').value;
+ c.fields={name:$('editName').value.trim(),tag:$('editTag').value.trim(),info:$('editInfo').value.trim(),
+ pow:$('editPow').value.trim(),vel:$('editVel').value.trim(),fcs:$('editFcs').value.trim(),powCircle:$('editPowCircle').value.trim(),velCircle:$('editVelCircle').value.trim(),fcsCircle:$('editFcsCircle').value.trim(),efc:$('editEfc').value.trim(),
+ softRes:$('editSoftRes').value.trim(),firmRes:$('editFirmRes').value.trim(),solidRes:$('editSolidRes').value.trim()};
+ c.deckId=newDeck;if(oldDeck!==newDeck){state.active[oldDeck]=(state.active[oldDeck]||[]).filter(x=>x!==c.id)}
+ save();closeEditor();render();toast('Card saved')
+}
+function deleteCardById(id){
+ const card=state.cards.find(c=>c.id===id);if(!card)return;
+ if(!confirm('Delete “'+(card.fields?.name||card.originalName||'this card')+'” permanently?'))return;
+ state.cards=state.cards.filter(c=>c.id!==id);
+ Object.keys(state.active).forEach(k=>state.active[k]=(state.active[k]||[]).filter(x=>x!==id));
+ if(editingId===id)closeEditor();
+ save();render();toast('Card deleted');
+}
+function deleteCard(){if(editingId)deleteCardById(editingId)}
+function deleteDeck(){
+ const deck=state.decks.find(d=>d.id===selectedDeck);if(!deck)return;
+ const count=deckCards(deck.id).length;
+ if(!confirm('Delete deck “'+deck.name+'” and permanently delete its '+count+' card(s)? This cannot be undone.'))return;
+ state.cards=state.cards.filter(c=>c.deckId!==deck.id);delete state.active[deck.id];
+ state.decks=state.decks.filter(d=>d.id!==deck.id);
+ if(!state.decks.length){const id=uid();state.decks.push({id,name:'General'});selectedDeck=id}
+ else selectedDeck=state.decks[0].id;
+ save();render();toast('Deck deleted');
+}
+function newDeck(){const name=prompt('Name your new deck:','New deck');if(!name||!name.trim())return;const d={id:uid(),name:name.trim()};state.decks.push(d);selectedDeck=d.id;save();render()}
+function renameDeck(){const d=state.decks.find(x=>x.id===selectedDeck);if(!d)return;const n=prompt('New deck name:',d.name);if(n&&n.trim()){d.name=n.trim();save();render()}}
+async function importImages(files){const imgs=[...files].filter(f=>f.type.startsWith('image/'));if(!imgs.length)return;for(const file of imgs){const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});state.cards.push({id:uid(),deckId:selectedDeck,image:data,originalName:file.name,fields:{name:file.name.replace(/\.[^.]+$/,'')}})}save();render();toast(imgs.length+' card image(s) imported')}
+function backup(){const blob=new Blob([JSON.stringify(state)],{type:'application/json'});const a=document.createElement('a');const stamp=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);a.href=URL.createObjectURL(blob);a.download='syscards-manager-backup-'+stamp+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast('Backup file created')}
+function restore(file){const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.decks)||!Array.isArray(d.cards))throw 0;if(!confirm('Restore this backup? It will replace the decks and cards currently on this device.'))return;state={decks:d.decks,cards:d.cards,active:d.active&&typeof d.active==='object'?d.active:{}};selectedDeck=state.decks[0]?.id||null;await save();render();toast('Backup restored successfully')}catch(e){toast('That backup file is not valid or could not be saved')}};r.readAsText(file)}
+$('importBtn').onclick=$('addDeckCardBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{importImages(e.target.files);e.target.value=''};
+$('newDeckBtn').onclick=newDeck;$('renameDeckBtn').onclick=renameDeck;$('deleteDeckBtn').onclick=deleteDeck;$('sortBtn').onclick=()=>{state.cards.sort((a,b)=>(a.fields.name||a.originalName||'').localeCompare(b.fields.name||b.originalName||''));save();render()};
+$('exportBtn').onclick=backup;$('importBackupBtn').onclick=()=>$('backupInput').click();$('backupInput').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value=''};
+$('closeEditor').onclick=$('cancelEditor').onclick=closeEditor;$('imageViewer').addEventListener('click',closeViewer);document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeEditor()}});$('saveCardBtn').onclick=saveEditor;$('deleteCardBtn').onclick=deleteCard;$('editorModal').addEventListener('click',e=>{if(e.target===$('editorModal'))closeEditor()});
+load();
+})();
+</script>
+
+</body>
+</html>
