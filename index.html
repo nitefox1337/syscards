@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07111d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SysCards">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <title>SysCards Manager · Revised Card</title>
 <style>
 :root{--bg:#07111d;--panel:#101e2c;--panel2:#15283a;--line:#29445c;--blue:#55baff;--cyan:#9be1ff;--text:#edf6ff;--muted:#9bb0c3;--danger:#ff7474}
@@ -342,7 +349,26 @@ main{padding-top:18px}
 #editorModal .editor-overlay-input.info { height: 5.5%; font-size: 3.0cqw; }
 #editorModal .editor-overlay-input.name { height: 4.1%; font-size: 3.36cqw; text-align: center; white-space: nowrap; overflow: hidden; }
 #editorModal .editor-overlay-input.tag { height: 4.1%; font-size: 3.36cqw; }
-</style>
+/* Compact fullscreen control replaces the page counter in the top-right corner. */
+#fullscreenBtn{
+  position:fixed;top:8px;right:8px;z-index:100;
+  width:36px;height:36px;min-width:0;padding:0;
+  display:grid;place-items:center;font-size:19px;line-height:1;
+  border-radius:8px;background:#17334aee;
+}
+/* PWA install affordance: shown in browser mode, hidden once installed. */
+#installAppBtn{
+  position:fixed;left:50%;bottom:14px;transform:translateX(-50%);
+  z-index:90;border:1px solid #55baff;background:#123b58;
+  box-shadow:0 8px 28px #0008;border-radius:999px;
+  padding:10px 18px;font-weight:650;white-space:nowrap;
+}
+@media (display-mode: standalone){
+  #fullscreenBtn,#installAppBtn{display:none!important}
+}
+@media (display-mode: fullscreen){
+  #installAppBtn{display:none!important}
+}\n</style>
 
 </head>
 <body>
@@ -378,6 +404,9 @@ main{padding-top:18px}
     <button id="importBackupBtn">Restore</button>
   </div>
 </header>
+
+<button id="fullscreenBtn" title="Enter fullscreen mode" aria-label="Enter fullscreen mode" aria-pressed="false">⛶</button>
+<button id="installAppBtn" type="button">＋ Install SysCards</button>
 
 <div class="modal-backdrop" id="editorModal">
  <div class="modal">
@@ -616,6 +645,57 @@ function backup(){const blob=new Blob([JSON.stringify(state)],{type:'application
 function restore(file){const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.decks)||!Array.isArray(d.cards))throw 0;if(!confirm('Restore this backup? It will replace the decks and cards currently on this device.'))return;state={decks:d.decks,cards:d.cards,active:d.active&&typeof d.active==='object'?d.active:{}};selectedDeck=state.decks[0]?.id||null;await save();render();toast('Backup restored successfully')}catch(e){toast('That backup file is not valid or could not be saved')}};r.readAsText(file)}
 $('importBtn').onclick=$('addDeckCardBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{importImages(e.target.files);e.target.value=''};
 $('newDeckBtn').onclick=newDeck;$('renameDeckBtn').onclick=renameDeck;$('deleteDeckBtn').onclick=deleteDeck;$('sortBtn').onclick=()=>{state.cards.sort((a,b)=>(a.fields.name||a.originalName||'').localeCompare(b.fields.name||b.originalName||''));save();render()};
+
+// PWA installation: native install prompt where available; helpful instructions otherwise.
+let deferredInstallPrompt = null;
+const installAppBtn = $('installAppBtn');
+const isStandaloneApp = () =>
+  window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+function refreshInstallButton() {
+  if (!installAppBtn) return;
+  installAppBtn.style.display = isStandaloneApp() ? 'none' : 'block';
+}
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  refreshInstallButton();
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  refreshInstallButton();
+  toast('SysCards installed');
+});
+installAppBtn.addEventListener('click', async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    refreshInstallButton();
+    return;
+  }
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS) {
+    alert('To install SysCards: tap the Share button in Safari, choose “Add to Home Screen”, then tap “Add”.');
+  } else {
+    alert('If your browser offers installation, use its Install App option in the address bar or browser menu. On iPhone/iPad, open this page in Safari and use Share → Add to Home Screen.');
+  }
+});
+refreshInstallButton();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err =>
+      console.warn('Service worker registration failed:', err)
+    );
+  });
+}
+
+const fullscreenBtn=$('fullscreenBtn');
+function syncFullscreenButton(){if(isStandaloneApp()){fullscreenBtn.style.display='none';return;}const active=!!(document.fullscreenElement||document.webkitFullscreenElement);fullscreenBtn.textContent=active?'⤢':'⛶';fullscreenBtn.setAttribute('aria-pressed',String(active));fullscreenBtn.title=active?'Exit fullscreen mode':'Enter fullscreen mode';fullscreenBtn.setAttribute('aria-label',fullscreenBtn.title);}
+async function toggleFullscreen(){try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}else{const target=document.documentElement;if(target.requestFullscreen)await target.requestFullscreen();else if(target.webkitRequestFullscreen)target.webkitRequestFullscreen();else{toast('Fullscreen is not supported by this browser.');return;}}}catch(error){console.warn('Fullscreen unavailable:',error);toast('The browser could not enter fullscreen.');}syncFullscreenButton();}
+fullscreenBtn.addEventListener('click',toggleFullscreen);document.addEventListener('fullscreenchange',syncFullscreenButton);document.addEventListener('webkitfullscreenchange',syncFullscreenButton);
 $('exportBtn').onclick=backup;$('importBackupBtn').onclick=()=>$('backupInput').click();$('backupInput').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value=''};
 $('closeEditor').onclick=$('cancelEditor').onclick=closeEditor;$('imageViewer').addEventListener('click',closeViewer);document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeEditor()}});$('saveCardBtn').onclick=saveEditor;$('deleteCardBtn').onclick=deleteCard;$('editorModal').addEventListener('click',e=>{if(e.target===$('editorModal'))closeEditor()});
 load();
