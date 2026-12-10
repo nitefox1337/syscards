@@ -835,6 +835,55 @@ async function toggleFullscreen(){try{if(document.fullscreenElement||document.we
 fullscreenBtn.addEventListener('click',toggleFullscreen);document.addEventListener('fullscreenchange',syncFullscreenButton);document.addEventListener('webkitfullscreenchange',syncFullscreenButton);
 $('exportBtn').onclick=backup;$('importBackupBtn').onclick=()=>$('backupInput').click();$('backupInput').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value=''};
 $('closeEditor').onclick=$('cancelEditor').onclick=closeEditor;$('imageViewer').addEventListener('click',closeViewer);document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeEditor()}});$('saveCardBtn').onclick=saveEditor;$('deleteCardBtn').onclick=deleteCard;$('editorModal').addEventListener('click',e=>{if(e.target===$('editorModal'))closeEditor()});
+// Automatically keep the display awake while SysCards is visible.
+// Supported browsers (including recent Safari/iOS and Chrome/Android) use
+// the Screen Wake Lock API. The lock is released in the background and
+// requested again when the app becomes visible.
+let syscardsWakeLock = null;
+let wakeLockRequestPending = false;
+
+async function keepScreenAwake() {
+  if (!('wakeLock' in navigator) ||
+      document.visibilityState !== 'visible' ||
+      syscardsWakeLock ||
+      wakeLockRequestPending) return;
+
+  wakeLockRequestPending = true;
+  try {
+    syscardsWakeLock = await navigator.wakeLock.request('screen');
+    syscardsWakeLock.addEventListener('release', () => {
+      syscardsWakeLock = null;
+      if (document.visibilityState === 'visible') {
+        keepScreenAwake();
+      }
+    });
+  } catch (error) {
+    // Wake lock may be unavailable (for example, due to browser or power policy).
+    console.info('Screen Wake Lock is unavailable:', error);
+    syscardsWakeLock = null;
+  } finally {
+    wakeLockRequestPending = false;
+  }
+}
+
+async function releaseScreenWakeLock() {
+  if (!syscardsWakeLock) return;
+  const lock = syscardsWakeLock;
+  syscardsWakeLock = null;
+  try {
+    await lock.release();
+  } catch (error) {
+    console.info('Could not release Screen Wake Lock:', error);
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') keepScreenAwake();
+  else releaseScreenWakeLock();
+});
+window.addEventListener('pagehide', releaseScreenWakeLock);
+keepScreenAwake();
+
 load();
 })();
 </script>
