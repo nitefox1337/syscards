@@ -368,7 +368,38 @@ main{padding-top:18px}
 }
 @media (display-mode: fullscreen){
   #installAppBtn{display:none!important}
-}\n</style>
+}\n
+
+/* Phone landscape: keep deck cards matched to Active cards and stack decks below. */
+@media (orientation: landscape) and (max-height: 600px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main > .sidebar {
+    position: static;
+    top: auto;
+  }
+  .cards-grid {
+    grid-template-columns: repeat(auto-fill, 154px);
+    justify-content: start;
+  }
+  .card-tile {
+    width: 154px;
+  }
+  .active-slots {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .active-slot {
+    flex: 0 0 154px;
+    max-width: 154px;
+  }
+}
+</style>
 
 </head>
 <body>
@@ -431,7 +462,7 @@ main{padding-top:18px}
     </div></div><p class="hint">Preview overlays are a visual guide. The original imported image is preserved.</p></div>
     <div>
      <div class="form-grid">
-      <div class="field"><label for="editName">Name / type</label><input id="editName" placeholder="Card name or type"></div>
+      <div class="field"><label for="editName">Name</label><input id="editName" placeholder="Card name"></div>
       <div class="field"><label for="editTag"># / ID</label><input id="editTag" placeholder="Card number or ID"></div>
       <div class="field full"><label for="editInfo">Info</label><textarea id="editInfo" placeholder="Short card description..."></textarea></div>
       <div class="field"><label for="editPow">POW value</label><input id="editPow" placeholder="Value"></div>
@@ -441,9 +472,9 @@ main{padding-top:18px}
       <div class="field"><label for="editVelCircle">VEL circle</label><input id="editVelCircle" placeholder="VEL"></div>
       <div class="field"><label for="editFcsCircle">FCS circle</label><input id="editFcsCircle" placeholder="FCS"></div>
       <div class="field"><label for="editEfc">#EFC (%)</label><input id="editEfc" placeholder="e.g. 75%"></div>
-      <div class="field"><label for="editSoftRes">Soft resistance</label><input id="editSoftRes" placeholder="Value"></div>
-      <div class="field"><label for="editFirmRes">Firm resistance</label><input id="editFirmRes" placeholder="Value"></div>
-      <div class="field"><label for="editSolidRes">Solid resistance</label><input id="editSolidRes" placeholder="Value"></div>
+      <div class="field"><label for="editSoftRes">Crucial resistance</label><input id="editSoftRes" placeholder="Value"></div>
+      <div class="field"><label for="editFirmRes">Functional resistance</label><input id="editFirmRes" placeholder="Value"></div>
+      <div class="field"><label for="editSolidRes">Safe resistance</label><input id="editSolidRes" placeholder="Value"></div>
       <div class="field full"><label for="editDeck">Deck</label><select id="editDeck"></select></div>
      </div>
     </div>
@@ -592,7 +623,7 @@ function openEditor(id,focusKey=null){const c=state.cards.find(x=>x.id===id);if(
   if(key==='name')field.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
   field.className='overlay-field editor-overlay-input '+key+
    (['left1','left2','left3','right1','right2','right3','blockL1','blockR1','blockL2','blockR2'].includes(key)?' side-field':'');
-  const labels={name:'Name / type',tag:'# / ID',info:'Info',pow:'POW',vel:'VEL',fcs:'FCS',powCircle:'POW',velCircle:'VEL',fcsCircle:'FCS',efc:'#EFC',softRes:'Soft',firmRes:'Firm',solidRes:'Solid'};
+  const labels={name:'Name',tag:'# / ID',info:'Info',pow:'POW',vel:'VEL',fcs:'FCS',powCircle:'POW',velCircle:'VEL',fcsCircle:'FCS',efc:'#EFC',softRes:'Crucial',firmRes:'Functional',solidRes:'Safe'};
   field.value=$(targetId).value;
   field.placeholder=labels[key]||key;
   field.setAttribute('aria-label',labels[key]||key);
