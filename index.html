@@ -385,6 +385,10 @@ main{padding-top:18px}
   }
   .card-tile {
     width: 154px;
+    min-width: 154px;
+    max-width: 154px;
+    /* Match the Active slot's inner card width exactly. */
+    padding: 7px;
   }
   .active-slots {
     display: flex;
@@ -396,9 +400,107 @@ main{padding-top:18px}
   }
   .active-slot {
     flex: 0 0 154px;
+    width: 154px;
+    min-width: 154px;
     max-width: 154px;
   }
+  /* Keep the deck list after the card area in landscape, as in portrait. */
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main > .content { order: 0; }
+  main > .sidebar {
+    order: 1;
+    position: static;
+    top: auto;
+  }
 }
+
+
+/* Definitive touch-device landscape layout: keep deck and Active previews
+   at identical dimensions, and always place Your Decks below the card grid.
+   Use pointer: coarse rather than a short-height test because mobile browsers
+   can report a taller CSS viewport in landscape / installed-app mode. */
+@media (orientation: landscape) and (pointer: coarse) {
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: start;
+  }
+  main > .content { order: 0; min-width: 0; width: 100%; }
+  main > .sidebar {
+    order: 1;
+    position: static !important;
+    top: auto !important;
+    width: 100%;
+    height: auto;
+    margin-top: 12px;
+  }
+  .cards-grid {
+    grid-template-columns: repeat(auto-fill, 154px) !important;
+    justify-content: start;
+    gap: 12px;
+  }
+  .card-tile {
+    box-sizing: border-box;
+    width: 154px !important;
+    min-width: 154px !important;
+    max-width: 154px !important;
+  }
+  .active-slots {
+    display: flex !important;
+    flex-wrap: nowrap;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    padding: 0 0 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .active-slot {
+    box-sizing: border-box;
+    flex: 0 0 154px !important;
+    width: 154px !important;
+    min-width: 154px !important;
+    max-width: 154px !important;
+    min-height: 0 !important;
+    height: auto;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 5px;
+  }
+  .active-slot .active-mini {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 2 / 3;
+    flex: 0 0 auto;
+  }
+  .active-slot .active-mini > img {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+  }
+  .active-slot .slot-name {
+    position: static;
+    display: block;
+    width: 100%;
+    background: transparent;
+    padding: 2px 0;
+    text-align: center;
+  }
+  .active-slot .remove {
+    width: 100%;
+    align-self: auto;
+    margin-top: 0;
+  }
+}
+
 </style>
 
 </head>
