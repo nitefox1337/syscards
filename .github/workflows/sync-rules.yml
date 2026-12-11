@@ -30,12 +30,17 @@ jobs:
         
       - name: Save updated content
         run: |
+          set -eux
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add rules-content.json
+
           if ! git diff --cached --quiet; then
             git commit -m "Update SysCards rules content"
-            git pull --rebase origin main
-            git push
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          else
+            echo "No changes to publish."
           fi
           
