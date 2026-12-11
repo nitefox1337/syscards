@@ -2,36 +2,465 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07111d">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071426">
 <title>SysCards Rules</title>
 <style>
-:root { color-scheme:dark; --bg:#07111d; --line:#29445c; --text:#edf6ff; }
-* { box-sizing:border-box; }
-body { margin:0; min-height:100vh; background:radial-gradient(ellipse at top,#132b42 0,var(--bg) 55%); color:var(--text); font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; }
-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 16px; border-bottom:1px solid var(--line); background:#091724ef; }
-h1 { margin:0; font-size:22px; text-align:right; }
-.back { display:inline-block; flex:0 0 auto; padding:9px 14px; border:1px solid #376080; border-radius:9px; background:#17334a; color:var(--text); text-decoration:none; white-space:nowrap; }
-.wrap { width:min(1100px,100%); margin:0 auto; padding:16px; }
-.document { display:block; width:100%; height:calc(100vh - 90px); min-height:560px; border:1px solid var(--line); border-radius:12px; background:white; }
-.note { color:#9bb0c3; font-size:12px; margin:10px 2px 0; }
-@media(max-width:600px) {
-  header { gap:10px; padding:10px; }
-  h1 { font-size:19px; }
-  .back { padding:8px 10px; font-size:13px; }
-  .wrap { padding:10px; }
-  .document { height:calc(100dvh - 78px); min-height:480px; }
+:root {
+  color-scheme: dark;
+  --bg: #071426;
+  --panel: #0c1d33;
+  --panel-2: #102641;
+  --line: rgba(130, 177, 226, .18);
+  --text: #e8f0fb;
+  --muted: #a8bad0;
+  --blue: #62aaff;
+  --blue-2: #2e7bd2;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text);
+  background: radial-gradient(ellipse at top left, #102d50 0, transparent 42%),
+              linear-gradient(145deg, #071426, #0a1a2d 55%, #071426);
+  font: 16px/1.68 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+a { color: var(--blue); }
+.topbar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center;
+  justify-content: space-between; gap: 14px; padding: 13px 22px;
+  background: rgba(5, 17, 32, .92); border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+.back {
+  color: #cfe4ff; text-decoration: none; border: 1px solid var(--line);
+  padding: 7px 12px; border-radius: 9px; white-space: nowrap;
+}
+.brand { margin: 0; font-size: 1.08rem; letter-spacing: .02em; }
+.layout {
+  width: min(1440px, 100%); margin: 0 auto; padding: 22px;
+  display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px;
+  align-items: start;
+}
+.sidebar {
+  position: sticky; top: 78px; max-height: calc(100dvh - 100px); overflow: auto;
+  padding: 16px 12px; background: rgba(12, 29, 51, .88);
+  border: 1px solid var(--line); border-radius: 14px;
+}
+.sidebar h2 {
+  margin: 0 10px 12px; color: var(--muted); font-size: .76rem;
+  letter-spacing: .13em; text-transform: uppercase;
+}
+.nav-link {
+  display: flex; gap: 11px; align-items: center; padding: 10px;
+  margin: 3px 0; color: #dceaff; text-decoration: none;
+  border-radius: 9px; font-size: .92rem; line-height: 1.35;
+}
+.nav-link:hover, .nav-link:focus { background: var(--panel-2); outline: none; }
+.nav-number { color: var(--blue); font-size: .76rem; font-weight: 700; }
+main { min-width: 0; }
+.intro, .chapter {
+  background: rgba(12, 29, 51, .88); border: 1px solid var(--line);
+  border-radius: 14px; padding: clamp(20px, 4vw, 38px);
+}
+.intro { margin-bottom: 18px; }
+.intro h1 { margin: 0 0 6px; font-size: clamp(1.55rem, 3vw, 2.2rem); }
+.intro p { margin: 0; color: var(--muted); }
+.chapter { margin: 0 0 18px; scroll-margin-top: 82px; overflow-wrap: anywhere; }
+.chapter-kicker { color: var(--blue); font-size: .75rem; font-weight: 750; letter-spacing: .14em; }
+.chapter h2 { margin: 2px 0 24px; font-size: clamp(1.45rem, 2.5vw, 1.9rem); line-height: 1.25; }
+.chapter p { margin: 0 0 15px; }
+.chapter p:empty { display: none; }
+.chapter strong { color: #f3f7ff; }
+.chapter-end { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 13px; text-align: right; font-size: .88rem; }
+.chapter-end a { text-decoration: none; }
+.mobile-nav { display: none; }
+@media (max-width: 760px) {
+  .topbar { padding: 10px 12px; }
+  .brand { font-size: .98rem; }
+  .back { padding: 7px 9px; font-size: .88rem; }
+  .layout { display: block; padding: 12px; }
+  .sidebar { display: none; }
+  .mobile-nav { display: block; margin-bottom: 12px; }
+  .mobile-nav summary {
+    list-style: none; cursor: pointer; padding: 12px 14px;
+    color: #e5f1ff; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; font-weight: 650;
+  }
+  .mobile-nav summary::-webkit-details-marker { display: none; }
+  .mobile-nav nav {
+    margin-top: 6px; padding: 8px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 10px;
+  }
+  .mobile-nav .nav-link { padding: 11px 10px; }
+  .intro, .chapter { border-radius: 11px; padding: 20px 17px; }
+  .chapter { scroll-margin-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 </style>
 </head>
-<body>
-<header>
-<a class="back" href="./index.html">← Back to manager</a>
-<h1>SysCards Rules</h1>
+<body id="top">
+<header class="topbar">
+  <a class="back" href="./index.html">← Back to manager</a>
+  <h1 class="brand">SysCards Rules</h1>
 </header>
-<main class="wrap">
-<iframe class="document" src="https://docs.google.com/document/d/e/2PACX-1vQjG_do09nFjHMbyFHfLouWaeWPeT6UMjcxfDFQb9TwHIIaZSPUuwQNlErCU5YHKhfqoftbEZOBs-bk/pub?embedded=true" title="SysCards game rules" loading="lazy" referrerpolicy="no-referrer" allowfullscreen></iframe>
-<p class="note">If the document does not display in the embedded window, <a href="https://docs.google.com/document/d/e/2PACX-1vQjG_do09nFjHMbyFHfLouWaeWPeT6UMjcxfDFQb9TwHIIaZSPUuwQNlErCU5YHKhfqoftbEZOBs-bk/pub" target="_blank" rel="noopener">open the published SysCards Rules document directly</a>.</p>
-</main>
+<div class="layout">
+  <aside class="sidebar" aria-label="Chapter navigation">
+    <h2>Chapters</h2>
+    <a class="nav-link" href="#syscards"><span class="nav-number">01</span><span>SysCards</span></a>
+<a class="nav-link" href="#narration-modes"><span class="nav-number">02</span><span>Narration Modes</span></a>
+<a class="nav-link" href="#core-rules"><span class="nav-number">03</span><span>Core Rules</span></a>
+<a class="nav-link" href="#power-velocity-focus"><span class="nav-number">04</span><span>Power, Velocity, Focus</span></a>
+<a class="nav-link" href="#capability-efficiency"><span class="nav-number">05</span><span>Capability and Efficiency</span></a>
+<a class="nav-link" href="#challenge"><span class="nav-number">06</span><span>Challenge</span></a>
+<a class="nav-link" href="#zones-resistances"><span class="nav-number">07</span><span>Zones and Resistances</span></a>
+<a class="nav-link" href="#dictionary"><span class="nav-number">08</span><span>Dictionary</span></a>
+  </aside>
+  <main>
+    <details class="mobile-nav">
+      <summary>☰ Chapters — tap to navigate</summary>
+      <nav aria-label="Chapter navigation"><a class="nav-link" href="#syscards"><span class="nav-number">01</span><span>SysCards</span></a>
+<a class="nav-link" href="#narration-modes"><span class="nav-number">02</span><span>Narration Modes</span></a>
+<a class="nav-link" href="#core-rules"><span class="nav-number">03</span><span>Core Rules</span></a>
+<a class="nav-link" href="#power-velocity-focus"><span class="nav-number">04</span><span>Power, Velocity, Focus</span></a>
+<a class="nav-link" href="#capability-efficiency"><span class="nav-number">05</span><span>Capability and Efficiency</span></a>
+<a class="nav-link" href="#challenge"><span class="nav-number">06</span><span>Challenge</span></a>
+<a class="nav-link" href="#zones-resistances"><span class="nav-number">07</span><span>Zones and Resistances</span></a>
+<a class="nav-link" href="#dictionary"><span class="nav-number">08</span><span>Dictionary</span></a></nav>
+    </details>
+    <section class="intro">
+      <h1>SysCards Rules</h1>
+      <p>Choose a chapter from the navigation to jump directly to its rules.</p>
+    </section>
+    <section class="chapter" id="syscards"><div class="chapter-kicker">CHAPTER 01</div><h2>SysCards</h2><p>SysCards is a Role Playing Game which borrows &quot;Card Game Mechanics&quot;.</p>
+<p>Players will need only two tools to play the game. A pair of Percentile Dice and SySCards.</p>
+<p><strong>The Percentile Dice: </strong>The Percentile Dice is a pair of 10 face dice. The pairs are thrown at once. The results go from 1 to 100. There&#x27;s never a &quot;0%&quot; result. The &quot;00&quot; &amp; &quot;0&quot; results mean &quot;100%&quot;. The two digits dice represents the decimals while the one digit dice represents the single units. To read your Result, you first read the decimal dice and then the single unit dice. For example, when you throw the dice, if the two digit dice shows &quot;50&quot; and the one digit dice shows &quot;3&quot; then the result is &quot;53%&quot;. If the two digit dice shows &quot;00&quot; and the one digit dice shows &quot;8&quot;, then the result is &quot;08&quot;, thus &quot;8%&quot;.</p>
+<p><strong>SySCards: </strong>Any character, creature, even items can be reflected thanks to the SyScard. We share below the official SySCards without any Editing. SysCards are divided into three subgroups: Creature Cards, Capability Cards and Tool Cards.</p>
+<p><strong>Basics:</strong>. CharCards always come with a base 100% Condition. CapCards come with 10% Efficiency. TCards come with 100% Integrity.</p>
+<p><strong>Creature Cards (CharCard):</strong></p>
+<p>Creature Cards have a Condition Rate called “Condition”. The Condition is a representation of all the basic functions of the Entity on the card. By default it is always equal to 100% as the representation of a fully functioning Entity. (Healthy humanoid or functioning machine, etc...). An Entity&#x27;s Condition can never be subject to any Dice Throws. It is just a representation of the actual Condition of the Entity itself. (Think of it as Hit Points). When the Entity is subject to any kinds of Condition degrading impacts as damage, fatigue, sickness, system error, etc..., the “con”, (Condition), of the Char will be lowered by the Master accordingly. Each time the con of a Char is lowered, all the Capabilities of the Capability Cards of the Char will be considered as lowered by exactly the same value as a subtraction. It is called “Deficiency Degradation”. (7% Condition degradation means substracting “7” from all the Capability Cards Capability percentage. Since all Capabilities are 100% by default, it doesn&#x27;t require any editing on CapCards. The Master will make sure to remind the degradation when necessary.</p>
+<p>The tabs next to the pow, vel fcs on a Creature Card are used to translate those properties to the main attributes the creature uses the most. (for example, power (pow) will translate as Stamina if the creature is human, If its a fighter in Dragonball Z, then ot may be Stamina and Ki or just Ki. In Naruto it will be Stamina and Chakra. Or just Chakra. For a machine pow may translate into Energy, etc... Velocity (vel) may translate into Agility or Functionality, etc... Focus (fcs) may translate into Intellect or Processing, etc...).</p>
+<p><strong>Capability Cards (CapCard)</strong>:</p>
+<p>The Efficiency on Capability Cards always belongs to a Creature Card and represents at what Efficiency rate the Creature can use the Capability of that SysCard. It is called &quot;Efficiency&quot;.</p>
+<p>The &quot;#&quot; on the top right of the Capability Card means that the efficiency is the rate at which &quot;whoever the &quot;#&quot; is&quot; uses this card.</p>
+<p>The tabs next to pow, vel, fcs on a Capability Card will precise what main Attributes are needed respectively to be able for a Creature to own and use that Capability Card. For example, a Capability Card may only be used by Creatures with Power translating to Ki or Chakra, or both. Sometimes a Capability Card may only be used if a Creature had its Velocity translated into Agility or Dexterity. And maybe a Creature can use a Capability Card only if its Focus translates into Intellect or Processing.</p>
+<p><strong>Tool Cards (TCard):</strong></p>
+<p>Tool Cards have an “Integrity” rate. When the tool is damaged or doesn’t function properly its integrity drops and any CapCard, (Capability Card), using that tool will have its Capability dropped at the exact same rate. It is called Integrity Degradation.</p>
+<p><strong>note: </strong>If a CapCard Capability is affected by both Condition deficiency and Integrity degradation then only the highest value will be affecting. If the values are similar then just one value will affect the Capability.</p>
+<p><strong>Degradation: </strong>When a CapCard is affected by any Degradation, the Capability Rating of the CapCard which is 100% by default will be lowered accordingly. The degraded percentage will become the maximum rate that CapCard can execute as a successful act. For example, if a sword skill got 20% degradation because of a wounded Samurai (Char) or a broken sword (Tool), then 80% will be considered the Capacity of that CapCard. Regardless of any Efficiency or Dice Result Throw no Act executed with that CapCard by that Char or with that Tool may Exceed 80%.</p>
+<p><strong>SySCards Types:</strong></p>
+<p>Note that the type or race of a Creature, Capability or Tool is written on the &quot;info&quot; tab of the SysCard.</p>
+<p><strong>Name:</strong> On the top/left  of the SySCard you can see the &quot;tname&quot; tab. That&#x27;s where you simply write the actual name of the Entity.</p>
+<p><strong>Illustration Area</strong>: The illustration area is just that. You can use image editors like photoshop to edit the SySCard with an art of your choice. Or you can just ask AI to edit the background of the SysCard in a continuous fashion through all the card while preserving the integrity of the card and its elements.</p>
+<p><strong>Info:</strong> The &quot;Info&quot; tab is where you write the main use of the card. If it&#x27;s a character, you sum up what it does, height, weight, gender, things like that. If it&#x27;s a skill, you write what skill it is. If it&#x27;s an item, same. etc...</p>
+<p><strong>Resistance Tabs:</strong> The three tabs aligned at the bottom are the &quot;Resistance Tabs&quot;. They show the different Zones of the Entity. No matter how many Zones an Entity has, the SysCard will always symbolize all the Zones as three base Zones: Safe Zone, Functional Zone, Crucial Zone. If an Entity has less than 3 Zones, or has no Zones at all, unused Resistance Fields will be left blank accordingly. The Functional Zone of the Entity is always at the Center Tab, the Crucial Zone is on the Left Tab and the Safe Zone is on the Right Tab.</p>
+<p><strong>Pow, Vel and FCS:</strong> The three round tabs on the left of the SySCard are where we set the Power, Velocity and Focus of the Entity.</p>
+<p><strong>The Condition / Efficiency / Integrity Tab:</strong> On the bottom right of the SySCard you can see respectively the “con%” or &quot;#efc%&quot; or “int%” circle tab.</p>
+<p><strong>Notes:</strong> Any tabs next to any pow, vel, fcs properties can be left blank on any types of SysCards. Tabs are there only to add some depth to the game when required. It is not mandatory to fill the tabs or own any of the properties listed above.</p><div class="chapter-end"><a href="#top">Back to top ↑</a></div></section><section class="chapter" id="narration-modes"><div class="chapter-kicker">CHAPTER 02</div><h2>Narration Modes</h2><p><strong>Tale Mode</strong></p>
+<p>This is the most common and unique mode to all table rpg games. The time flows normally, as the master describes the environment, and different actions taken by the non player characters. Players act freely, and describe their own actions.</p>
+<p>It is a constant fluent interaction between the players and the master. Brief in some parts, accelerated in others, describing situations in detail. Tale mode is also considered the default Narration Mode of the game.</p>
+<p>A more technical description would be to say that in Tale Mode there are no dice throws. If a dice throw is needed, then the game enters Action Mode.</p>
+<p>Tale Mode is where Players Role Play are the most effective.</p>
+<p><strong>No Dice Throw in Tale Mode / Auto Success: </strong>In Tale Mode there are no Dice Throws. If an Entity has the required SysCard to execute an act, it is considered that given enough time, sooner or later that Entity will succeed in executing that act.</p>
+<p>Also the #efc% of the CapCard is considered effective automatically. But, as soon as a Necessary Rate is required to reach in a limited amount of time, then a Dice Throw becomes necessary, and so starts Action Mode.</p>
+<p><strong>Action Mode</strong></p>
+<p>When in an adventure, if an Entity, usually a Character, faces a difficult situation which Challenges its efficiency in a limited amount of rounds or a limited amounts of attempts, than a dice throw is needed. Action mode is where the master describes everything that happens round by round. As the first dice throw is made, the master will start counting the rounds one by one, describing every action in slow motion. (as in movies when they slow time to a maximum to see better moves made by different characters). Action Mode is some kind of slow motion where each creature&#x27;s Act is processed at the same time.</p>
+<p>The round by round count of each Act in Action Mode is called &quot;Actography&quot;, and it&#x27;s explained in depth in the &quot;Core Rules&quot; chapter.</p>
+<p>Action Mode is where Players Dice Throws are effective.</p>
+<p><strong>Demo Mode</strong></p>
+<p>This is the most important mode for &quot;story telling&quot;. In this mode, the game master tells stories about his world and describes interactions between non player characters to add some excitement to the game.</p>
+<p>It helps a lot to give some crucial information about the game world, and the background of players, as the master can also tell about the player characters. In demo mode, only the master is talking, as players aren&#x27;t allowed to perform any action.</p>
+<p>The Demo Mode has the following rules:</p>
+<p>In Demo Mode, the game master has the right to control the player characters, but should not imply any negative or positive effect on the Player Character. (Except if it is part of the plot, and players would agree to see to that challenge).</p>
+<p>The Master can sometimes decide that some players will be in Demo Mode, while one or more will not. This is specially used when the story focuses on events concerning the background of one specific Player Character.</p>
+<p>In Demo Mode, when characters interact with each other, the Master may give the right to players to bring neutral interactions, helping the interactivity of the demo sequence.</p>
+<p>A game master can use &quot;demo mode&quot; to make non player characters, crucial to the story, interact with player characters without risking an unnecessary conflict. This is very useful specially for averagely powerful NPCs who are needed to appear at certain moments of the story. They could easily be harmed by player characters, but in Demo Mode, they will, appear, do they thing, and leave without Player&#x27;s interference.</p>
+<p>Demo Mode is only used for storytelling, and to protect some important NPCs. Even if in demo mode, the master still can&#x27;t make player characters take decisions, or make them perform moves against their will.</p>
+<p><strong>Partial Mode</strong></p>
+<p>This mode is almost the same as Demo Mode with the difference that one or some of the players are in interactive mode. Sometimes in the story, one situation can only really affect one of the PCs. The master perhaps will wish to see only the concerned PC acting and playing, while asking the others to not interfere. This is not easy in normal games since every player always wants to do something.</p>
+<p>SysCards gives you the power to put the chosen character in &quot;Partial Mode&quot;, while you will turn the other PCs in Demo Mode. The PC in Partial Mode will be able to interact and play normally, while the others will be in stand by. (waiting for their friend to face his own challenge). It is a mode used in very important and dramatic moments in a story. Do not forget that this Mode was created to avoid any disturbing interference of a player while the story concentrates on a specific player.</p>
+<p><strong>Active Mode</strong></p>
+<p>Active Mode is a different style of playing Role Playing Games which is suggested only to very advanced RPG Players. In &quot;Active Mode&quot;, players are allowed to elaborate a part of the Master&#x27;s Game World, to which context their Character is linked, by directly contributing in its elements. It helps to stop the Constant &quot;Master Consulting&quot; of one player to tell the same info he just received to other players just because his character is supposed to know elements of the story.</p>
+<p>Sometimes, a Player&#x27;s Character will suppose to have experience on the context where the game is being played in the Game World. In Active Mode, the Master allows that Player to take the reign of the game and let that Player improvise that part of the game linked to its context to create a more realistic Character.</p>
+<p>A simple example: Imagine a Player who plays an Elf Ranger in a medieval world, and the Characters are about to enter a Forest this Elf Ranger knows very well. In normal RPG, all players would ask the Master a description of the forest as for any event happening. Even the Player playing the Ranger who is supposed to already know would do so. The Player&#x27;s Character may know the forest but the Player doesn&#x27;t, so he&#x27;ll be the first to ask the Master about any elements of the Forest.</p>
+<p>But this diminishes the Character realism during the game. With &quot;Active Mode&quot;, the Master allows the Player who plays the Ranger to improvise and describe events in the Forest as he wishes. Anything goes. From simple descriptions to encounters, etc...</p>
+<p>The Player may even create easier or harder time in the game. Of course the Master is always free to intervene and balance the contributions of that Player.</p>
+<p><strong>Deal Mode</strong></p>
+<p>And the final Narration Mode is the &quot;Deal Mode&quot;. When a Character has Core Points to spend, and has enough &quot;in game&quot; free time ahead, like a break between adventures or a long journey, he will be able to ask for Deal Mode. Technically it&#x27;s when the player&#x27;s character have enough time in the game to take a break and allow Players to purchase items from The Syslog. </p>
+<p>This gives the opportunity to players to deal freely with the Game Master for new Attributes, SySCards, or Rates, listed on The Syslog.</p>
+<p><strong>The Syslog</strong></p>
+<p>Before listing The Syslog, let&#x27;s first see how to earn Core Points to purchase Items from The Syslog.</p>
+<p>How to Earn Core Points?</p>
+<p>At the end of each game sessions, the Master will call &quot;Deal Mode&quot;, and distribute Core Points to players based on their &quot;Role Play&quot; performance throughout the game. The following performances are always taken into consideration by the Master and are awarded with a fitting Core Point amount. The Game Master has the responsibility and heavy task of rating these performances and rewarding them with suitable Core Points. He can of course add custom performances to rate related to his own Game World.</p>
+<p><strong>Role Play Performances and their Reward</strong></p>
+<p>All performances are rated from 1 to 5 CP, 3 being the reward for an average performance and 5 being the reward for an excellent performance. There are 3 Performances rated between 1 and 5 CP each: Involvement, Initiative, and Role play. Surviving the game session is an automatic 30 CP. The Syslog is unavailable during the game session. The Syslog is available only before a game session, and after a game session.</p>
+<p><strong>The Official Syslog:</strong></p>
+<p>Starting Character Gifts: 100 Core Points, 1 Character Card.</p>
+<p>- Any one single SySCard 10% #efc: 20 CP</p>
+<p>- Any one single SysCard 20% #efc: 30 CP</p>
+<p>- Any one single SysCard 30% #efc: 50 CP</p>
+<p>- Any one songle SysCard 50% #efc: 70CP</p>
+<p>- Attribute: 5 CP</p>
+<p>- 1% of #efc%: 5 CP</p>
+<p>- One Full Character Restoration: 40 CP (Effective on the next game session).</p><div class="chapter-end"><a href="#top">Back to top ↑</a></div></section><section class="chapter" id="core-rules"><div class="chapter-kicker">CHAPTER 03</div><h2>Core Rules</h2><p><strong>Basic Dice Rules</strong></p>
+<p>The first most crucial important rule of a dice throw is that only the Master can ask a Player to throw the dice. A player cannot decide to throw the dice.</p>
+<p>A Dice Throw Result is only valid at the Action Time of the Round in which the Act is executed.</p>
+<p>An Act is always announced before the Round it will be executed in.</p>
+<p>The Dice Throw of an Act is performed at the Action Time of the Round in which the Act is executed. </p>
+<p><strong>Actography, Rounds, and Velocity Scales</strong></p>
+<p>As SysCards we set &quot;1&quot; Round to &quot;0.5&quot; seconds. This means that, in Action Mode, each time the Master counts one Round, 0.5 seconds passes in the Game World Time. And all Entities, with a Velocity equal to &quot;1&quot; will perform one Act during the &quot;Action Time&quot;.</p>
+<p>If an Entity as a higher Velocity than other Entities, then this Entity will have several Acts in one Round. This means that it will have as much Prep Time, Action Time and Post Time as its Velocity suggests. Also remember that Entities can be anything. They can also be a &quot;skill&quot; or an &quot;ability&quot;. A Creature can be slow in general but may have a particular skill or ability that it can use at very high Velocity.</p>
+<p>For example, if an Entity has a Velocity of &quot;3&quot;, each Round the Entity will execute its Acts with a Tempo of: Prep Time - Action Time - Post Time - Prep Time - Action Time - Post Time - Prep Time - Action Time - Post Time.</p>
+<p>This Entity will never enter in Challenge with Entities with lower Velocity, even if the Action Time of a lower Velocity Entity somehow coincides with its Action Time. An Entity with higher Velocity is always considered faster at any Time.</p>
+<p>But what if you created a Game World with Entities having Zones with much higher Velocity? What if these Entities were so fast that they could execute around 10 acts in 0.5 seconds?</p>
+<p>In this case, as the Master, you will need to Anchor the Round to suit best the speed of the main Entities of your Game World. So instead of stating that these Entities can accomplish 10 acts in 1 Round, it&#x27;s way better to say that these Entities will execute &quot;1&quot; act each Round but the Master Anchored the Round of his Game World to &quot;0.05&quot; seconds.</p>
+<p>But what to do when high Velocity Entities meet low Velocity Entities? How do we process the Actography then?</p>
+<p>Here is what to do in these situations:</p>
+<p>Always Set the Round according the Entity with the fastest Velocity. Any lower Velocity Entity will be too slow for the highest Velocity Entity. Therefore the Highest Velocity Entity will be considered in Tale Mode and will automatically execute any Act it desires without any Challenge as long as there are no Necessary Values required for its success.</p>
+<p><strong>Announcing Acts in Actography and Dice Throws:</strong> For an act to be executed at the Action Time of a Round it has to be announced right at the start of the Prep Time of that Round. Once all Acts of an upcoming Action Time are announced right before the Prep Time they will all be subject to Dice Throws during that Action Time. No Act in SysCards can be announced on an Action Time or after a Dice Throw.</p>
+<p><strong>Focus in Actography:</strong> If an Entity is able to execute simultaneous Acts at the same time, each and all of the simultaneously executed Acts are always considered executed at the same Action Time.</p>
+<p><strong>Actions Requiring Multiple Rounds to Prepare or Cool: </strong>Some Acts may require multiple rounds to be prepared or to cool. Like reloading a gun before shooting, or emptying the chamber of a gun before reloading, or a huge hammer that needs to be swung to gain momentum and deal extra damage according to its speed. The Master is free to set the number of extra Rounds these Acts require to prepare or cool. These extra Rounds will be placed before or after the Round in which the Act is executed according to the requirement of the Act. If the Act requires preparation, extra Rounds will be added before the Round of its execution. If the Act requires cooling time, then the extra Rounds will be added after the Round of its execution.</p>
+<p><strong>Continuous Acts: </strong>A Continuous Act is an Act that sustains the Impact of its execution, for the Rounds following its execution round, by using Power. (like holding a shield for a constant defense against arrows, or pushing a structure for a while, etc...).</p>
+<p>Once an Entity executes a Continuous Act, it is considered performing this Act at each Round following its execution Round, until the last Round of the Continuous Act.</p>
+<p>A Continuous Act, as any other Act,must be announced before the Round it will be executed. And also, a Continuous Act&#x27;s last Round of execution must be announced before that last Round.</p>
+<p>There are no differences whatsoever between executing a Continuous Act and any other Act in the first round of its execution. It can enter in Challenge, it may need to reach a Necessary Rate or a Necessary Value, etc..., like any other Act.</p>
+<p>The technical difference of a Continuous Act is in the Rounds following its execution Round. Once executed successfully, the Continuous Act will sustain its execution in the following Rounds by using Power. If any other Act directly interacts to affect the Continuous Act in the following Rounds of its execution Round, the interacting Act will need to first reach or surpass the Necessary Value generated by the Continuous Act to successfully affect it. The Necessary Value generated by the Continuous Act is equal to the Power used by the Continuous Act each Round of its execution.</p>
+<p><strong>Examples of Continuous Acts: </strong>Wrestling or Arm Wrestling are physical skills which almost always require a Continuous Act. A wrestler locks his opponent using the same stance and strength amount spread on multiple Rounds.</p>
+<p>The same goes for mechanical structures (tools), which use a &quot;Lazer Beam&quot; projection. The act is considered continuous.</p>
+<p>A mage using a its magical Power to keep an object lifted for a long time.</p>
+<p>Beam struggles between super beings in Animes.</p>
+<p>Physical efforts like sprinting, lifting, etc...</p>
+<p>Note: Only the Master decides which acts are considered as Continuous Acts.</p>
+<p><strong>Validity of a Continuous Act in Action Frames:</strong> A Continuous Act, after being executed at its Execution Round, stays effective in the Post Time of that Execution Round, and keeps being effective on the Prep Time, Action Time and Post Time of each consecutive Rounds it is executed. The Continuous Act will stay effective at the Prep Time of the last Round of its execution. It will be considered ineffective at the Action Time of its last Round of execution.</p>
+<p>Whatever the reason a Continuous Act stopped, it will always be considered stopped at the Action Time of the Round it has stopped. For example, think of a wrestler trying to free himself of a locked stance. Each round he tries to escape with a move, but he is considered locked at each prep time, and also post time if he fails each time. If stopped, the Continuous Act will be considered stopped at the Action Time of its final Round.</p>
+<p><strong>Interrupting Continuous Acts:</strong> Continuous Acts can be interrupted by any disruptions of ulterior events without directly challenging the Continuous Act itself but by disrupting the Elements which helps the execution of the Continuous Acts.</p>
+<p><strong>Challenging a Continuous Act:</strong> Continuous Acts can&#x27;t be Challenged after the Action Time of the first Round of their execution. Instead they are considered creating a Necessary Value valid through each Frames after the Action Time of the Round of their execution and the following Rounds. To affect a Continuous Act, any Act will have to reach the Necessary Value generated by the Power used for that Continuous Act. Even Acts of inferior or superior Velocity that tries to interact directly with the Act.</p>
+<p><strong>Confrontation between multiple Continuous Acts:</strong> You want to play a credible arm wrestling in your game? Or a beam struggles between mages? Well, this is the rule you want to use.</p>
+<p>When a Continuous Act contests another Continuous Act it&#x27;s called a Confrontation. A Confrontation is simply the conflict of the Necessary Values of Continuous Acts during a certain number of Rounds. It may last one single Round, or multiple Rounds. Although Continuous Acts are valid through all the Frames of the following Rounds, the Confrontation between Necessary Values will be considered only at the Action Time of each following Round.</p>
+<p><strong>Here is how it works:</strong> As any other Acts interacting with each other, Continuous Acts start with a Challenge. If somehow the priority decided by the Challenge doesn&#x27;t resolve the conflict between the Acts, then the Continuous Acts will be considered in Confrontation for the following Rounds.</p>
+<p>The Rounds following the execution Rounds, the Continuous Acts will keep confronting each others generated Power. The Powers generated by those Continuous Acts will be compared at the Action Time of each following Round. Each Round, the highest Power generated will surpass the other and force its Impact to affect that other Continuous Act.</p>
+<p>Sometimes Continuous Acts may require just one, and sometimes several Rounds to surpass one another and end the Confrontation. The number of Rounds necessary for Continuous Acts to surpass and affect each other is always decided by the Master. Once a Continuous Act has overcome another Continuous Act for enough consecutive Rounds, it will have surpassed and affected the other Continuous Acts execution.</p>
+<p>Canceling or modifying an Action: As soon as an Entity cancels or decides to modify an Act, the Entity will be considered inactive the round it was supposed to perform the Act.</p>
+<p>Amassing Power between Multiple Sources: Sometimes, a Necessary Value can be reached by several Entities amassing their Power to reach that Necessary Value. For example to push a stone which may be too heavy for one single Entity, but multiple Entities may gather their Power, (Strength), to reach the Necessary Value to push that stone.</p>
+<p><strong>Destiny Check</strong></p>
+<p>Also called &quot;Des Check&quot;, the Destiny Check is one of the most used Dice Throw of SysCards.</p>
+<p>The principle of Destiny Check is simple. It&#x27;s a Dice Throw only the Master executes to decide the results of events or actions which are not bound or can&#x27;t be bound by any rules. Players can&#x27;t perform a Destiny Check Dice Throw.</p>
+<p>Destiny Check specifically applies in situations where luck is tested, or random effects of elements need to be specified.</p>
+<p>Example: How many eggs are in the basket a Character found? How many random bullets hit a specific target? Is the guard asleep or awake? Is there a stone to grab near the Character? How long before a fish bites? Does the car have fuel? Destiny Check specifies random events and elements of luck.</p>
+<p><strong>Here&#x27;s how it works:</strong> First, the Master specifies Rates to reach, to throw above or below, or even intervals to target. (For example the Master can announce a Dice Throw Result below 40%, or he can announce a throw equal to 40%, or announce a throw above 40%. And he can also announce the reach of a value between 40% and 60%). And according to the Dice Throw Result, the Master decides the consequences of those random events or elements of luck.</p>
+<p>The Master can announce the Rates and their Results before the Throw, or can decide to keep them secret. The Master can also perform the Dice Throw himself and even perform the Dice Throw in complete secrecy. (For example, the Master can ask the Dice Throw first, and then tell what happened. Or he can make an announcement like &quot;If I throw below 40% you will find a stone on the floor&quot;).</p><div class="chapter-end"><a href="#top">Back to top ↑</a></div></section><section class="chapter" id="power-velocity-focus"><div class="chapter-kicker">CHAPTER 04</div><h2>Power, Velocity, Focus</h2><p><strong>Power</strong></p>
+<p>In SySCards, Power is the Energy of all Entities, and at the same time, it is also the common denominator for the intensity of all kinds of Energies. And by all kind, we really mean all kind, like &quot;Electricity&quot;, &quot;Light&quot;, &quot;Gravity&quot;, &quot;Nuclear&quot;, including magical energy famously used in any RPG like &quot;Mana&quot;, or biologic and belief based energies like &quot;Stamina&quot;, &quot;Ki&quot;, &quot;Chakra&quot;, &quot;Force&quot;, and even energies out from the beyond like &quot;Astral Energy&quot; or &quot;Spectral Energy&quot;. Any energy&#x27;s intensity is, and is represented by Power. It&#x27;s the basic currency of all Energies. Think of it as SySCards own Energy Unit.</p>
+<p>Power is the main energy of the entity on the card. If it&#x27;s a creature, it&#x27;s its strength, stamina, etc.. Whatever energy the entity uses, it&#x27;s represented by power. Power is a source of energy by itself, but it is also used as the base unit to translate any other energy at a 1 to 1 ratio. So if you play a game with chakra, then 1 power will automatically be equal to 1 chakra. Or 1 force. 1 ki, etc...</p>
+<p><strong>Power and Entities</strong></p>
+<p>When an Entity generates or holds Energy, the maximum amount it generates or holds will be represented in its Power tab on its SySCard. This amount, defined in Power, will reflect the maximum amount of Energy the Entity can use per Round. If this Energy&#x27;s kind is different from Power, it can be precised, if needed, in the &quot;Info&quot; tab. But its Intensity will always be evaluated in Power. (Like &quot;Stamina of 50 Power&quot;, or &quot;A Force of 40 Power&quot;).</p>
+<p><strong>Power and Attributes</strong></p>
+<p>If an Attribute generates, consumes, possesses or requires Energy, whatever its name is, its Intensity is evaluated in Power. This means that when we write its name on the Attribute Tab, the value written on the Symbol Tab is evaluated in Power.</p>
+<p>Attributes may consume the Power of the Entity on the SySCard, or they may generate their own Power, or consume Power generated by another Attribute. They may also just possess or require Power, (Like batteries or else). Whatever their functionality is, it is always considered as &quot;per Round&quot;.</p>
+<p><strong>How to use Power</strong></p>
+<p>Power is automatically used at its maximum when an Entity engages an Act. If the Entity wishes to, it can chose a specific amount of Power it will use for an Act. That amount cannot surpass its maximum Power. Power use is constant, is is not consumed when used. So unless the Master announces fatigue, lack of stamina or energy or degradation for any reasons, Power use is constant and always available at its maximum.</p>
+<p><strong>Power Anchor</strong></p>
+<p>A Power Anchor is simply a direct translation of one unit of Power into one unit of any other element. By element, we also include all kinds of energies. To keep things simple, so is the rule. One unit of Power always equals one unit of any other element.</p>
+<p>For example, if in your game you decide to use Stamina, 1 Stamina will automatically be equal to 1 Power. And the same is true for any other kinds of elements like mana, force, chakra, ki, etc...</p>
+<p>At its turn, Power&#x27;s own intensity is Anchored to the most popular known real world units. For example, you can state that 1 Power equals 1kg lifted. And 1 Power also equals 1m/1 second speed-strength. But whatever Anchor you chose, remember that 1 unit of that element, (1kg lifted, 1 stamina, 1 force, 1 mana) will always be equal to 1 Power.</p>
+<p>So finally, you will know that &quot;1&quot; unit of any element you chose will be equal to &quot;1&quot; Power, thus &quot;1&quot; of any most popular known real world units like &quot;1kg lifted&quot;, or &quot;1kw&quot;.</p>
+<p>Also, please remember that you can directly use Power in your games if you do not wish to use other elements.</p>
+<p><strong>Introduction to Velocity: &quot;Actography&quot;</strong></p>
+<p>Before explaining &quot;Velocity&quot;, we first need to visit one of the main Core Rules of SySCards, which is &quot;Actography&quot;.</p>
+<p>When the Master decides that a Dice Throw is needed, the game enters Action Mode. Action Mode is a narration mode in which the game&#x27;s time is dramatically slowed down to a point where milliseconds matter. The game time is split into consecutive frames called &quot;Action Frames&quot;, in which the Master describes the actions of each Entity as they were in slow motion. The actions of Entities during Action Mode are called &quot;Acts&quot;. This all process of description is called &quot;Actography&quot;.</p>
+<p>Actography allows to process the simultaneous real time interactions of Entities. During the Actography, they may cancel each others Acts, while some Acts may overlap multiple Action Frames. From the slightest speed difference reflected in Acts, to the biggest speed gaps brought by different speed scales, any act can be meticulously processed thanks to Actography.</p>
+<p><strong>Action Frame, (Rounds)</strong></p>
+<p>To suit a more popular term, we call the Action Frames, &quot;Rounds&quot;. Each Action Frame, or Round, is split into three smaller frames we call, &quot;Prep Time&quot;, &quot;Action Time&quot;, and &quot;Post Time&quot;.</p>
+<p><strong>Prep Time:</strong> The initiation moment where the Act is prepared.</p>
+<p><strong>Action Time:</strong> The very moment when the Act is executed. (And also the exact moment where Challenges are processed).</p>
+<p><strong>Post Time:</strong> The moment where the Act deals with the repercussions of its execution.</p>
+<p>These three steps allow an even finer tuning when necessary to describe or process different Acts, especially when they overlap multiple Rounds.</p>
+<p><strong>Velocity</strong></p>
+<p>Velocity is the number of consecutive Acts an Entity can execute in one Round. By consecutive we mean &quot;not simultaneous&quot;.</p>
+<p>Once Action Mode has started, each Entity will announce an Act. Assuming that all Entities have the same Velocity, they will each perform one Act per Round, and may Challenge each other for priority.</p>
+<p>All Actions will be considered executed at the &quot;Action Time&quot; of each Round. The fine tuning between the execution time of different or more complex Acts will be processed following the rules you can find under &quot;Core Rules&quot;.</p>
+<p>Velocity is the number of actions a character, creature, entity, etc.. can execute in 1 Round. If a character executes an action before another one, he can cancel it. Usually all creatures or characters have the same velocity which is &quot;1&quot;. But sometimes some characters or creatures may have skills they execute faster. So if a character has such a skill, the skill card will reflect that Velocity.</p>
+<p><strong>Anchoring Velocity: </strong>Velocity is indirectly anchored by Anchoring the duration of &quot;1&quot; Action Frame, or &quot;1&quot; Round. SySCards Anchors &quot;1&quot; Round to &quot;0.5&quot; second.</p>
+<p><strong>Focus</strong></p>
+<p>The Focus represents the number of possible Acts an Entity can execute simultaneously, at the exact same Action Time.</p>
+<p>Focus is specific to Entities with Zones which allows them to truly multitask. For example, an Entity may need a specific number of membranes or a very advanced processing potential to truly multitask.</p>
+<p>Another example, Humans have, in vast majority, a Focus value of &quot;1&quot; only. Most of the actions Humans think they execute at the same time are in fact trained abilities. It&#x27;s a very rare case when a Human is able to truly process multiple abilities at the same time like solving two different mathematical problems simultaneously or writing a poem with one hand while playing the Piano with the other.</p>
+<p><strong>Basic Acts</strong></p>
+<p>When an Entity attempts to execute multiple Acts at the same Action Time, the Master must first decide how many Focus the Acts will require. If an Act is decided as simple by the Master, it means that it won&#x27;t require any extra Focus when simultaneously used with another Act but may modify, (usually render more difficult), the Necessary Rate for the Act requiring Focus.</p>
+<p>For example, a Player may want its Character to shoot while jumping, or parry one hit while hitting another target. The Master may decide that jumping is a basic Act, thus will not require &quot;1&quot; Focus but will raise the Necessary Rate for the success of the &quot;shooting&quot; act. But the Master may demand extra Focus to parry one hit and hit another target at the same time, which will become impossible for humans to execute.</p>
+<p><strong>Synchronized Acts</strong></p>
+<p>Synchronized Acts are considered as multiple Acts which are united in one Act through training the velocity of a char. Like singing and dancing at the same time, playing drums, or using double swords, etc… These are considered as one Act requiring only &quot;1&quot; focus. These kinds of Acts always have their own Efficiency, (Their own CapCard).</p>
+<p><strong>Anchoring Focus</strong></p>
+<p>For each extra Focus point an Entity has, it will be able to perform + 1 Act in 1 Round, at the exact same Action Time.</p>
+<p><strong>Scaling</strong></p>
+<p>In different Game Worlds, there will be different creatures. Sometimes bigger creatures will meet smaller ones, like a Human encountering a Dragon. It is very easy to reflect all kinds of Scales in SySCards. From microscopic to gargantuan, it doesn&#x27;t matter. By simply giving the appropriate amount of Resistance, Power, Velocity and Focus, you can create any kind of Creatures and represent their Scales perfectly.</p>
+<p><strong>Necessary Value</strong></p>
+<p>Necessary Value is an amount of Power, Velocity, Resistance, Focus, or each of these, the Master may ask an Entity to deliver for the success of an Act the Entity executes. There are no Dice Throws whatsoever for Power, Velocity, Focus and Resistance. Either the Entity has the Necessary Value and can execute the Act successfully, or doesn&#x27;t and will fail to execute the Act.</p>
+<p>Sometimes the Master may even add a Necessary Value to a Necessary Rate. Let us explain with an example.</p>
+<p>If an Entity tries to lift a stone, it will need strength. Therefore it will need Power. According to the weight of the stone, and based on the Anchors, the Master will ask a Value.</p>
+<p>But if that Entity not only wants to lift the stone but throw it, then the Master will ask for a Necessary Rate for the throw, (Efficiency), and a Necessary Value for the lift. Another example could be some very fast Aliens may require a certain Velocity or Focus to enter in challenge with.</p>
+<p>The Master may demand a Necessary Value, even for a Challenge. Sometimes, even though an Entity may win a Challenge, it doesn&#x27;t mean its Act will be successful if it can&#x27;t deliver the Necessary Value. (Like a knight hitting a Dragon first to realize that his strength is useless against the creature).</p><div class="chapter-end"><a href="#top">Back to top ↑</a></div></section><section class="chapter" id="capability-efficiency"><div class="chapter-kicker">CHAPTER 05</div><h2>Capability and Efficiency</h2><p>When an Entity has been designed and reflected on a SySCard, unless it is declared otherwise in its design, it is assumed that the Entity has a Capability.</p>
+<p> </p>
+<p><strong>Capability:</strong></p>
+<p>Capability is the chances an Entity, (or an Entity owning that Entity), has to execute an Act based on the main function that Entity is designed for, ranging from 1% to 100%.</p>
+<p>Simply put, when an Entity attempts to execute an action it can actually execute, it will have a success rate ranging between 1% and 100%.</p>
+<p>Based on the difficulty rate of the Act the Entity, (or the Entity owning that Entity), tries to execute successfully, the Entity will need to reach or surpass a Necessary Rate with a percentile Dice Throw Result. If the Entity fails to reach the Necessary Rate, then its Act is considered as failed. But if the Entity reaches or surpasses the NR with its Dice Throw Result, then the Act is considered successful, and it is executed exactly as attempted and described by the Player, even if the Dice Throw Result suggests even a better result.</p>
+<p>When an Act is considered as failed, the Master is free to describe how the Act&#x27;s execution failed as he wishes. In some specific situations, the Master may want more precision to decide of the outcome and consequences of a failed Act. The correlation between the resulting amount and the amplitude of the failure are completely left to the Master&#x27;s decision.</p>
+<p><strong>Necessary Rate:</strong></p>
+<p>Whenever an Entity executes an Act in Action Mode, the Master will ask for a Dice Throw Result reaching or surpassing a rate he decided necessary. Necessary Rate implies &quot;necessary rate to execute an act successfully&quot;.</p>
+<p>It&#x27;s some kind of &quot;difficulty rate&quot; instantly set by the Master by taking into consideration the situation of the Entity and the execution performance needed to accomplish the action with success.</p>
+<p>This rate is called &quot;Necessary Rate&quot;. According to the difficulty of the attempted Act, the Master raises or lowers the Necessary Rate. Lower is easier to accomplish while higher is harder to execute.</p>
+<p>When declaring a Necessary Rate, the Master can decide it on the go, at that moment, based on logic and common sense. Here&#x27;s a table we prepared to inspire the decision of the Master when declaring a Necessary Rate.</p>
+<p><strong>Necessary Rate Range Table:</strong></p>
+<p>Novice, basic:<strong> 01-09 </strong>/ Act requiring basic principles in its execution.</p>
+<p>Adept, essential:<strong> 10-19 </strong>/ Act requiring essentials in its execution.</p>
+<p>Master, fundamental:<strong> 20-29 </strong>/ Act requiring disciplined training to execute.</p>
+<p>Qualified, proficient:<strong> 30-39 </strong>/ Act requiring proficiency to execute.</p>
+<p>Expert, expertise:<strong> 40-49 </strong>/ Act requiring experience to execute.</p>
+<p>Specialist, specialization:<strong> 50-59 </strong>/ Act requiring specialization to execute.</p>
+<p>Exceptional, Mastery:<strong> 60-69 </strong>/ Act requiring inspiration to execute.</p>
+<p>Excellent, Excellence:<strong> 70-79 </strong>/ Act requiring excellency to execute.</p>
+<p>Supreme, Supremacy:<strong> 80-89 </strong>/ Act requiring devotion to execute.</p>
+<p>Ultimate, Ultimacy:<strong> 90-100 </strong>/ Act almost impossible to execute.</p>
+<p><strong>Intro to Efficiency:</strong></p>
+<p>The philosophy of SysCards is that when a CapCard is delivered to a Character played by the Player, it is accepted that the Entity controlling that CapCard, has full capabilities over the ability of the CapCard and can reach any Rate in a Dice Throw. (A novice may execute a masterful or even ultimate Act by luck). The Efficiency Rate determines at which Rate the Entity executes an Act with consistency, without failure. Therefore, the above table not only represents the &quot;Necessary Rates&quot; but also gives an idea on the different grades of the &quot;Efficiency Rates&quot; which are the minimum rates an Entity is always sure to execute.</p>
+<p><strong>Efficiency:</strong></p>
+<p>The Efficiency represents an Entity&#x27;s experience, knowledge, or talent level on its Capability. When an Entity executes an Act, if the Dice Throw Result is lower than its Efficiency, then the Efficiency is considered as the Dice Throw Result, even if the Act is a success or a failure.</p>
+<p>Efficiency is noted as #efc% on the bottom right of the CapCard. The &quot;#&quot; declares the Entity to which the Efficiency belongs. To give an example, the &quot;#&quot; is useful when the SySCard is an ability or skill. The &quot;#&quot; allows to precise to whom the ability or skill belongs.</p>
+<p>Any SySCard with a Capability starts with a mandatory &quot;10%&quot; of Efficiency. An Efficiency Rate can&#x27;t exceed 100%.</p>
+<p><strong>Raising Efficiency Rate:</strong></p>
+<p>Other than purchases from The Log, the most common way to raise an Efficiency Rate is the following: When a Successful Efficiency Dice Throw Result Exceeds or Equals its own Efficiency Rate and Exceeds or Equals The Necessary Rate that was higher than its own Efficiency Rate, then the Efficiency Rate subject to the Dice Throw is raised by 1% #efc.</p>
+<p>This is also valid for Successful Efficiency Dice Throw Results subject to Challenges with Efficiency Rates or Necessary Rates Exceeding or Equalling its own Efficiency Rate.</p>
+<p>A throw that raises an Efficiency rate is considered a &quot;Raise Throw&quot;. A Raise Throw immediately raises the Efficiency of the SysCard subject to the Dice Throw by 1% #efc and is immediately effective right after the Act is executed.</p>
+<p><strong>How to use Efficiency:</strong></p>
+<p>In Tale Mode, when an Entity executes an Act, its Efficiency Rate is considered automatically valid. If the Entity tries to execute an Act in a limited amount of rounds and if the act requires a higher rate than its Efficiency, the Master triggers &quot;Action Mode&quot;, and sets a Necessary Rate. Then the Player will perform a Dice Throw to reach the Necessary Rate. If the Dice Throw Result suggests a lower rate than the Entity&#x27;s Efficiency, then the Efficiency Rate will be considered as the Result.</p>
+<p>Therefore, it is unnecessary to ask a Dice Throw from Players for Acts requiring a Necessary Rate which their Efficiency Rate has already reached or surpassed.</p>
+<p>Remember that dices are thrown only when the Master demands a Necessary Rate. Sometimes, even though an Act an Entity tries to execute surpasses its Efficiency Rate and has a higher Necessary Rate, the Master can decide that the Act is executed in Tale Mode, thus requiring no Dice Throws. This is especially true when Entities train in a peaceful environment without any time limits to execute an Act. If the Entities have time in the game, and wish to raise their Efficiency Rate with training, the Master can trigger &quot;Deal Mode&quot; and sell them Efficiency Rates.</p><div class="chapter-end"><a href="#top">Back to top ↑</a></div></section><section class="chapter" id="challenge"><div class="chapter-kicker">CHAPTER 06</div><h2>Challenge</h2><p>SySCards supports &quot;Real Time Interactions&quot;. Therefore, when Acts are executed at the same Action Time, the Challenge rule decides which Act has priority and thus cancels any other Act. Rather than success, the Challenge rule sets the speed, and so the priority, of executed Acts.</p>
+<p>When multiple Acts are executed to interact with each other at the same Action Time, they enter in challenge. The rule is simple: The Entities will each throw the Dice at that Action Time. The Act with the Dice Throw Result superior to the other Entities Dice Throw Results will be considered executed in Priority and will be executed before the others. And if the Act suggests it, it can cancel any other Act which was supposed to be executed at the same Action Time. (Action Time is explained in the &quot;Core Rules&quot; chapter). When in challenge, the Efficiency Rate rule applies, and therefore, an Entity&#x27;s Dice Throw Result can never be lower than its Efficiency Rate.</p>
+<p>More than one Act can enter the challenge. The Act with the highest Dice Throw Result will have priority over the others. If multiple Dice Results have the same highest Result, then the Entity&#x27;s Act with the highest Efficiency Rate will have Priority. If they also have the same Efficiency Rate then the outcome is decided by the game master.</p>
+<p>Even Raise Throws are taken into consideration when in Challenge. If a Challenge will be resolved by comparing Efficiency Rates, and a Raise Throw just raised any of the Efficiency Rates, then the newly raised Efficiency Rate will be valid and considered to resolve that Challenge.</p>
+<p>Challenge Rules are simple but crucial to SySCards, since they bring the possibility of &quot;real time action&quot;. All actions made at the same time and affecting each other are resolved with Challenge Rules.</p>
+<p>A Challenge declares not the winner but the Act which has the priority. If the consequences of an Act are irrelevant even if the Act is executed in priority, then the Challenge is pointless. Therefore, if the Master judges that an Act&#x27;s execution priority is irrelevant, he can deny the Challenge.</p>
+<p>This is especially true in situations where the Act may also need a Necessary Power, a Necessary Velocity, a Necessary Resistance, or a Necessary Focus to be successful. Please check the &quot;Pow, Vel, Fcs&quot; and &quot;Zone and Resistance&quot; chapters for more information.</p>
+<p><strong>Forced Challenge:</strong></p>
+<p>A Forced Challenge is when an Entity forces an Act executed in Action Mode on other Entities, without allowing those Entities to enter Action Mode thus not allowing them a Dice Throw. It is used in situations where Entities want to surprise other Entities with their Act to avoid dealing with a Reaction from the target Entities. The Entity triggering the Forced Challenge is considered as the &quot;Forced Challenger&quot;, and the Target Entity of the Forced Challenge is considered as the &quot;Forced Challenged&quot;. When a Forced Challenge is about to be triggered, only the Master can decide if the Target Entity can react. If the Entity can not react, than the Forced Challenger will only have to execute its Act in Action Mode with a Dice Throw to reach or surpass a Necessary Rate decided by the Master. If the Target Entity successfully triggers a reaction, its reaction can never execute a Dice Throw, but can only either raise or lower the Necessary Rate the Forced Challenger has to reach or surpass. If the Target Entity executes any Acts based on its Capacities as its reaction, since the Target Entity can not execute a Dice Throw, the Dice Throw Result of its Act will be considered as the Efficiency of the Capability of the Act.</p>
+<p>Entities can trigger successive Forced Challenges between themselves. This usually happens when entities try to avoid a direct challenge and want to secure an advantage against their opponents. Only the Master can decide when and if an Entity successfully rejects a Forced Challenge and is able to execute an Act with a Dice Throw in Action Time.</p>
+<p><strong>Extra Challenge:</strong></p>
+<p>The difference between an Extra Challenge and a Challenge is simple. In an Extra Challenge, Entities in Challenge need not only to surpass each others Dice Throw Result, but they also need to reach a Necessary Rate, stated by the Master, for their Act to be successful. Only the Master can decide when an Extra Challenge is necessary or not.</p>
+<p>The Master is free to decide which Entities in a Challenge will be in an &quot;Extra Challenge&quot;. He can decide that one or several of the Entities in Challenge will be in an Extra Challenge, while the other Entities won&#x27;t. He can also give different Necessary Rates to reach for each of the Entities in an &quot;Extra Challenge&quot;.</p>
+<p>An Extra Challenge is generally used if Entities enter in Challenge in difficult conditions and if the Act they are executing in this Challenge is an Act that they are not used to execute in these difficult conditions. (two cowboys trying to shoot at each other in the fog, or two spaceship dogs fighting in a meteor field, etc...). Of course Entities may have elements helping them to ease the Necessary Rate applied by an Extra Challenge or even avoid the Extra Challenge completely thanks to specific properties. (A cowboy wearing goggles, or a spaceship being smaller than the other having an easier time in a meteor field, etc...).</p>
+<p>Another example would be that Players can direct their Characters to make it more difficult for others to interact with them, especially when in combat. Dodging, using the surroundings, getting to a higher ground may raise the Necessary Rate to hit them while in Challenge, thus pushing the opponent to a Forced Challenge. Of course, an Extra Challenge can be applied in any situation. Not just in brawls or combats.</p>
+<p>It&#x27;s up to the Master to tweak a Necessary Rate applied by an Extra Challenge, to an Entity in Challenge, based on the Entity&#x27;s properties, actions, tools, innate abilities, etc...</p>
+<p><strong>Challenge Priorities:</strong></p>
+<p>Acts can only enter in Challenge if they have the same Velocity, and if the outcomes and consequences of the acts they are used for are interacting, are connected, or may interfere with each other. If Entities are executing Acts whose consequences and outcomes won&#x27;t interfere with each other at the same Action Time, then they will only need to reach the Necessary Rate demanded by the Master, with a Dice Throw, for a success.</p>
+<p>Remember that an Entity may have a different Velocity than another Entity, (as an ability or skill), it controls. Acts with superior Velocity will always have priority of execution over Acts with lower Velocity.</p>
+<p>Sometimes, Acts in challenge are generated from Sources of different Scales, or are not compatible due to their nature or design. So when such Acts interact with each other at the same Action Time, one Act may have priority over the other and have an automatic success without the need of any Dice Throws. The Game Master is free to decide on the outcome of such interaction and declare the possibility of a Challenge or not.</p>
+<p><strong>Categories of Capability in Challenge:</strong></p>
+<p>There may be entities designed to overcome other entities. And there may be entities developed to exceed other entities. Also there may be Entities which logically surpass other Entities without being specifically designed to do so. When such Entities enter in Challenge, they may automatically apply a Forced Challenge to the other Entity.</p>
+<p>Take skills for example. You may decide that the &quot;Aikido&quot; skill applies an automatic Necessary Rate to reach for simpler brawl skills when in Challenge. This will mean that any simpler skills will be applied to an Extra Challenge when in Challenge with the Aikido skill.</p>
+<p>Another example is a Human fighting with its own Capability while another is fighting with a trained skill which has its own SySCard. The latter may apply a Forced Challenge since it may be more developed.</p>
+<p>And another example would be a faster spaceship dog fighting a slower spaceship. Obviously the faster spaceship will apply a Necessary Rate to the slower spaceship and thus apply an &quot;Extra Challenge&quot;.</p>
+<p>When an Entity is specifically designed to apply an Extra Challenge to another Entity, it is always noted on its &quot;Info&quot; tab. Other than that, common sense and logic may suggest an Extra Challenge from one Entity on another when in Challenge, although such information is not noted on their &quot;Info&quot; tab. In these situations it is up to the Master to decide if an ExtraChallenge applies.</p>
+<p>If the amount of Necessary Rate an Entity forces on another Entity as &quot;Extra Challenge&quot;, during a Challenge, is not specified in its &quot;Info&quot; tab, then it&#x27;s the Master who will decide of the amount of the Necessary Rate.</p>
+<p><strong>Indirect Challenges:</strong></p>
+<p>When multiple Acts are not in direct challenge, but still, are indirectly interacting with each other, the highest Dice Throw Result Result has the priority over the others, concerning the timing of its execution. This allows the precision of the order of “Acts executions” and timings, when needed.</p>
+<p><strong>Challenge Rejection:</strong></p>
+<p>A Challenge Rejection is a way for a Creature to refuse a challenge and create a Necessary Rate or Intensity to reach for the opponent instead. First, to reject a Challenge, the Entity&#x27;s &quot;Info&quot; should suggest such an ability. Any Entity can opt for a defensive Act if it beholds the possibility. (Like knowing to dodge and parry when learning to use a sword).</p>
+<p>Since Challenge Rejections create a Necessary Rate while refusing to enter in Challenge, they can be used against any Entity in any kind of confrontation.</p>
+<p>Every defensive actions like evasion, dodging, parrying, blocking, hiding, etc... is considered as a Challenge Rejection.</p>
+<p>The technical advantage of rejecting a challenge is simple. A Challenge Rejection is considered executed without necessitating any Dice Throws. The Necessary Rate shaped by the Challenge Rejection is determined by the Master. The Challenger will need to reach or surpass the Necessary Rate to execute its Act with success.</p>
+<p>The disadvantage of a Challenge Rejection is that the Challenging Entity will need only to reach or surpass the Necessary Rate to be successful.</p>
+<p><strong>Timing of Challenge Rejections:</strong></p>
+<p>When an Entity announces a Challenge Rejection at the start of the Prep Time of a Round, since it requires no Dice Throws, it will be immediately effective at the Action Time of that Round. For a Challenge Rejection to be effective at the Action Time of a Round, it has to be announced right before the Prep Time of that Round. (Prep Time is explained under &quot;Core Rules&quot;).</p>
+<p><strong>Basic Acts and Efficiency:</strong></p>
+<p>Basic Acts don&#x27;t have an Efficiency. Walking, opening the fridge, or even a fight in bar brawl, driving a car are a few of all basic acts Entities execute casually all the time.</p>
+<p>Basic Acts are never subject to a Dice Throw.</p>
+<p>Only the Master decides the outcome of any Basic Acts. Sometimes the Master can decide to throw a Destiny Check to decide the outcome of a Basic Act.</p>
+<p>Players cannot throw a Destiny Check.</p>
+<p>In Action Mode, Efficiencies will always automatically win any Challenges against Basic Acts without any Dice Throws. Basic Acts may only trigger or modify a &quot;Necessary Rate&quot; or a &quot;Necessary Value&quot;, or both.</p>
+<p>Consider Basic Acts as casual untrained base Acts.</p>
+<p><strong>Notes:</strong></p>
+<p>If an Entity has specific Challenge rules, they will be noted on the &quot;Info&quot; tab of the Entity&#x27;s SySCard. (Some Entities may ignore or have an automatic priority against other Entities. For example some skills are developed to overcome other skills).</p>
+<p>Only the Master can decide if an Act is a Challenge, a Challenge Rejection or a Forced Challenge.</p>
+<p>Entities may adopt different approaches based on their styles when interacting with each other. Some rather opt for a stealth approach to surprise their opponents, while others will want to disrupt their foes Acts. Some will prefer a sudden swift move while others will choose to disable their opponents. According to the declared Act the Master will set an appropriate Necessary Rate. Remember that initiations, reflexes, and reactions are considered part of an Entity&#x27;s own Capability.</p>
+<p>Efficiency Rates can never influence any Necessary Rate. This means that the Master can&#x27;t state that he will raise or lower the Necessary Rate of an Entity&#x27;s Act, based on the Entity&#x27;s Efficiency Rate.</p>
+<p>When Entities are in Challenge, their Efficiency Rate automatically becomes a Necessary Rate their opponents have to overcome. Therefore the Master can&#x27;t declare any Extra Necessary Rate for the Forced Challenge on any Entity based on the Efficiency Rate of any other Entity in the Challenge. And also, the Master can&#x27;t modify a Necessary Rate applied by an Extra Challenge, based on any Entity&#x27;s Efficiency Rate. In short, Efficiency Rates can never influence the Master when setting a Necessary Rate. This means that the Master can&#x27;t state that he will raise or lower the Necessary Rate of an Act, based on any Efficiency Rate whatsoever.</p><div class="chapter-end"><a href="#top">Back to top ↑</a></div></section><section class="chapter" id="zones-resistances"><div class="chapter-kicker">CHAPTER 07</div><h2>Zones and Resistances</h2><p><strong>Resistance: </strong>In SySCards, the constitutional density of any Entity is called &quot;Resistance&quot;. Most Entities like Structures, Creatures, Elements, etc..., have a specific amount of Resistance. To be more precise, each Entity may have different Zones with different Resistances. Like the Resistance of the head of a human is different from the Resistance of its arm. The skin has less Resistance than the bone. And same goes for Structures like vehicles or buildings. Each part, (Zone), of an Entity will have a different Resistance.</p>
+<p><strong>Impact: </strong>When different Entities Zones interact or Collide they may &quot;Impact&quot; each other. In SySCards, &quot;Impact&quot; is the general term to describe any kind of effect Entities Zones can inflict to each other when interacting.</p>
+<p>Impacts can be positive, negative, or neutral. But surely they will be different based on the properties of the Zones generating the Impact. A sword will cut paper, but fire will burn it. Water will extinguish fire, but sand will absorb water. From a spaceship firing lasers at the shield of a space station, to a sword hitting an armor, from acid melting metal to fire burning wood, Impacts have different Types we call &quot;Impact Types&quot;, all governed with their own Rules.</p>
+<p>Impacts may be typical and different for each Entity, executing or receiving the Impact. But whatever the kind of impact is, its intensity will always be represented with Power.</p>
+<p>The Impacts of an Entity are always noted and precised under the &quot;Info&quot; tab of the SySCard.</p>
+<p><strong>Zones: </strong>In SySCards, a Zone is a typical part of an Entity, specifically different than the other parts of that Entity. For a Human it can be its torso or head. For a spaceship it can be it&#x27;s deck, or engine room. Some other creatures may have the weirdest Zones like tentacles or astral limbs. In SysCards we differentiate Zones based on their properties related to the Char. There are three main Zones for all Entities: Safe Zone, Functional Zone, Crucial Zone. The amount of Resistance a Zone has, has nothing to do with the Zone’s properties. Impacted Zones will have different consequences on the Entity based on which Zone was Impacted. The Master will decide on Impact Consequences based on the Impacts and the Impacted Zone.</p>
+<p><strong>Safe Zone:</strong> This is the least risky Zone of any Entity. Impacts on the Safe Zone range from “no effect at all” to “minimum effect”.</p>
+<p><strong>Functional Zone:</strong> This is a risky Zone for any Entity. It means that regarding the Impact, one or more functionality of the Entity will be affected. An Impact to the Functional Zone has a solid chance to Degrade the Condition of the Entity.</p>
+<p><strong>Crucial Zone:</strong> This is a fatal Zone for the Entity. Impacts on Crucial Zone may seriously injure or even mean a fatal Impact on the Entity.</p>
+<p>To give an example, a Human Character would have three Zones. Torso, Head and Extremities. A human&#x27;s torso would be its main Functional Zones. Extremities like head, hands, feet would be considered its Safe Zone. Vulnerable parts like the neck or belly would be its Crucial Zone.</p>
+<p><strong>Intensity of Impact: </strong>The intensity of an Impact is equal to the amount of Power used to execute the Impact. It&#x27;s that simple.</p>
+<p>When an Entity executes an Act, if it can, it is free to use any amount of Power. Obviously, the amount can&#x27;t exceed its maximum Power.</p>
+<p><strong>Self Impact: </strong>An entity cannot use an amount of power which exceeds the total of resistances source of that power without breaking the resistances source of that power on impact or during an effort. The effects of a Self Impact can only be decided by the Master such as which resistances will be affected by the impact and how these resistances will be affected by the impact.</p>
+<p><strong>Impact Types: </strong>Structural Impact: A Structural Impact means that the Resistance of multiple Entities, (or the Resistance of their Zones), are in direct collision. (This is more commonly known as &quot;physical damage&quot; in the RPG jargon).</p>
+<p>In a Structural Impact, it is assumed that all colliding structures are driven by a specific amount of Power. The base of this assumption is that without Power, structures wouldn&#x27;t be able to move. When a knight uses his sword to hit the enemy, he has to use his strength. The same is true for a stone landing because of gravity or a bullet fired from a gun borrowing the explosion&#x27;s strength for propulsion.</p>
+<p><strong>The Structural Impact Rule:</strong> When Entity Zones collide, the total Power used to drive all Entity Zones will be first divided by the number of colliding Entity Zones. The resulting number is the “Impact Power”. Any Entity Zone that participated in the collision will break if its Resistance is lower or equal to the Impact Power and at the same time lower or equal to the Resistance of any other colliding Entity Zone. For example when three Samurais holding each one  “60 Resistance” stick clash their sticks using all their strength, let say 100 Power each, then the collision is considered to be 300 Pow distributed between all the sticks. The Impact Power is 100. Since they each have lesser Resistance than 100, they all break. If one of the sticks had 120 Resistance, that stick wouldn&#x27;t break.</p>
+<p>It doesn’t matter if an Entity Zone is participating in a collision with Power or no Power as long as one other Entity Zone is colliding with Power. Passive Entity Zone participating in the collision are considered impacting with 0 Power. So the total Power impacting the passive Entity Zone still has to be divided by the total number of Entities participating in the collision, which in this example is two Entity Zones</p>
+<p><strong>Example:</strong> A knight hits a shield with his sword. His sword has 170 Resistance. The shield is a wooden shield of 40 Resistance, 0 Power. The knight uses 100 Power, (100 strength), to hit the shield. Two Entities collide, (the sword and the shield) so we divide 100 by 2 which results into 50 Impact power. The sword&#x27;s Resistance being superior to 50 Impact Power will not break during the collision but the wooden shield having only 40 Resistance which is lower than 50 Impact Power and the 170 Resistance of the sword, will break. How the shield broke, and any other consequences are left to the Master. Nothing changes if the shield is held strongly by another knight.</p>
+<p><strong>Degrading Impact:</strong> Impacts like consuming, disintegrating, dissolving, burning, decaying, etc..., are considered as &quot;Degrading Impact&quot;. Entities like acid, fire, energy, and time, (erosion), may have these kinds of impacts on other entities.</p>
+<p>The Degrading Impact rule is the following: Any Entity with Degrading Impact will remove as much Resistance as the amount of Power it beholds to any Entity it interacts and can be affected by its Impact.</p>
+<p>The specifics of the effects will be decided by the Master.</p>
+<p>Example: A flask of acid condensed to 50 Power will melt 50 Resistance of a 400 Resistance steel door. After the Impact the door will have 350 Resistance left. Which parts of the door have melted and its consequences are left to the Master.</p>
+<p><strong>Disruptive Impact: </strong>Some Impacts won&#x27;t affect the Resistance or Power of an Entity directly but will rather affect their system by disrupting the flow of energy or functionality they depend on. These Impacts are called &quot;Disruptive Impacts&quot;. Impacts like &quot;Shocking&quot;, &quot;Knocking Out&quot;, &quot;Hacking&quot;, &quot;Sedating&quot;, etc..., are considered as &quot;Disruptive Impacts&quot;.</p>
+<p>The Disruptive Impact rule that Entities with Disruptive Impact will disrupt the functionality of any susceptible Entity they collide or interact with, if their amount of Power is superior or equal to the maximum Power of that Entity.</p>
+<p><strong>Example:</strong> A boxer hits another boxer in the head with 100 Power. The other boxer has a maximum of 100 Power. If the hit lands, even if the boxer has more than 100 Resistance, he will be knocked out.</p>
+<p><strong>Anchoring Impact</strong>: Impacts are always defined by Power. Therefore their Anchor is linked to the Power Anchors.</p>
+<p>But one basic Anchor is always true: 1 Power always affects 1 Resistance.</p>
+<p><strong>Impact Consequences: </strong>As told above, different Entities or their Zones may inflict or receive different Impact Types. But the consequences of these Impacts will vary based on the Entity or Zone receiving the Impact. Some Entities may have different properties allowing them to react differently to Impact Consequences. For example, some Entities may absorb the Power of an incoming Impact. (Elastic surfaces or some types of wood,etc...). Other Entities may be structured to deflect incoming impacts. Any specific reactions an Entity has to Impacts Effects must be noted under its &quot;Info&quot; tab.</p>
+<p><strong>Resistance Degradation: </strong>Some Impacts may trigger Resistance Degradation, meaning that they will lower the Resistance of the structure they impacted to an amount equal to the power they use. (Acid is the best example for Resistance Degradation.</p>
+<p><strong>Impacts Consequences to specific Zones: </strong>Entities may have multiple Zones, each with different Resistances and functionalities. Therefore, Impacts may affect an Entity based on which of its Zones has been impacted. Zones not only constitute Entities but sometimes also insure their functionalities and properties. An Entity&#x27;s Zone may have functionalities like sustaining, protecting, generating, activating, interacting, etc... Therefore, when a specific Zone of an Entity receives an Impact, and the effects of the Impact is successfully affecting that Zone, the Master must describe what consequences the Impact to that Zone will have on the Entity, based on the functionalities and properties of its Impacted Zone.</p>
+<p>For example, if a car&#x27;s wheel is broken, then the car can&#x27;t be steered anymore. If the car&#x27;s engine is burning, the car is simply broken. If a building control room is on fire, then the whole building management will stop. Hitting one Zone of a ship may incapacitate it, while hitting another Zone may destroy it. Same goes for living Entities like creatures. According to which Zone of a Creature receives the Impact, different consequences will apply. A hit to the arm may harm a human, while a hit to its head may knock him out. If a Creature&#x27;s organ is affected by an Impact, then the functionality of that organ will be compromised.</p>
+<p>Once an Entity receives an Impact to one of its Zones, the Master will decide, at that very moment, of the Consequences of that Impact, based on the Impact Type Rules.</p>
+<p><strong>Power Leak:</strong> Entities generating Power like humanoids, robots, cyborgs, or machines and vehicles like generators or spaceships, may start to lose Power once Impacted or for some other reasons like fatigue, failing to recover, failing to repair, or failing to sustain, etc... This is called a &quot;Power Leak&quot;. Power Leaks are always defined by &quot;Amount of Power&quot; lost &quot;per Round&quot;.</p>
+<p>This is specifically useful in situations where a Creature has been hit and is bleeding, or a machine is losing energy because of a system failure, etc... The amount of Power the Entity loses will be decided by the Master at that moment. Once an Entity has lost all its Power, it will be considered as incapacitated. Of course interventions can be made to an Entity to stop its Power Leak.</p>
+<p>A Power Leak may trigger a Condition Degradation. (For example, a fighter loses blood during combat so its abilities suffer the consequences). But it will never trigger a Resistance Degradation. A Resistance Degradation may trigger a Power Leak and, or, a Condition Degradation. (The fighter is losing blood due to an open wound or an Android is damaged and loses energy). A Condition Degradation doesn’t trigger any Power Leak or Resistance Degradation. (A fighter may have fatigue or any other technical reason not allowing it to operate in its best condition.</p>
+<p><strong>Recovery, Repair and Sustaining:</strong> In SysCards, the recovery, repair and sustaining of Entities is left to the Master. What Entities need to do to recover, repair or sustain their existence or functionalities is always decided by the Master on the go, when necessary. For example, the amount of food, energy, maintenance, intervention, etc..., Entities need are stated by the Master when necessary.</p>
+<p><strong>Designing Entities and their Zones: </strong>The Resistance tabs of SySCards are used to represent the different Zones of the Entity on the card. The Functional Zone is written on the center Res tab, the Crucial Zone is on the left Res tab and the Safe Zone is on the right Res tab.</p>
+<p>For example, if the Entity is a creature, it may have a head, extremities like arms or legs. If it&#x27;s a structure or a tool, it may have strong parts and weak points. If it&#x27;s a celestial entity like a planet it will have different Areas with different Zones. And sometimes the Entity will be just a simple structure like a rock, a meteor, or a jewel with one single Zone. The Res tabs are used to represent each of these different Zones Resistances.</p>
+<p>When designing your Entity, no matter how many zones the Entity has, the Zones will always be grouped into three zones with each its own Resistance. If the Entity has less Zones than 3, the remaining Zone field on the SysCard will be left blank.</p>
+<p><strong>Notes:</strong></p>
+<p>-The magnitude of Entities and Zones, (height, weight, size, mass, etc...), are precised under the &quot;Info&quot; tab, when necessary.</p>
+<p>-Necessary Rates and, or, Necessary Values to affect any Zones of any Entities are decided and designed by the Master.</p>
+<p>Anchoring Resistances:</p>
+<p>Here are a few arbitrary basic Resistance Anchors:</p>
+<p>Common Steel: 170 Res</p>
+<p>Diamond: 700 Res</p>
+<p>Paper: 1 Res</p>
+<p>Iron: 80 Res</p>
+<p>Steel: 170 Res</p>
+<p>Human Bone: 20 Res</p>
+<p>A4 Format Sheet of Paper: 1 Res</p>
+<p>Bullet Proof Iron Door: 600 Res</p>
+<p>Katana Steel: 500 Res</p><div class="chapter-end"><a href="#top">Back to top ↑</a></div></section><section class="chapter" id="dictionary"><div class="chapter-kicker">CHAPTER 08</div><h2>Dictionary</h2><p><strong>Dice Throw: </strong>Throwing dices for a result, which is to compare with ability values to decide of a success, failure, or a draw.</p>
+<p><strong>Dice Throw Result: </strong>Result of a dice throw in a percentage rate.</p>
+<p><strong>Attributes: </strong>Properties available for Entities to acquire.</p>
+<p><strong>NPC: </strong>Non Player Character. Character belonging to, and controlled by, the Game Master.</p>
+<p><strong>NR: </strong>or &quot;Necessary Rate&quot;. Rate demanded to reach or surpass.</p>
+<p><strong>NV: </strong>or &quot;Necessary Value&quot;. Amount of Power, Resistance, Velocity or Focus required for an Act to be successful.</p>
+<p><strong>Destiny Check: </strong>Arbitrary Rate demanded or executed by the Master to resolve a random issue generally based on luck.</p>
+<p><strong>Core Rules: </strong>Fundamental rules which are always reliable and necessary in any situation and elements of a game, covering any of its aspects. SysCards is made of Core Rules only.</p>
+<p><strong>World Rules: </strong>Specific rules concerning only specific elements of a Game World, such as rules affecting races or class properties. Most of RPG systems are made of World Rules. SysCards doesn&#x27;t have any world Rules but is a platform that supports the design of any World Rules.</p>
+<p><strong>Entity: </strong>literally anything, abstract or concrete. A human, a baseball, a fish, an ability, a knowledge, an odor, a belief, a particle, a grain of sand, a sound, a thought, a character, an army, a spaceship, an element, etc...</p>
+<p><strong>Impact: </strong>Outcome of an Act generally affecting Entities.</p>
+<p><strong>Prep Time: </strong>Time in the round when an Entity&#x27;s action is in preparation, and has already started for accomplishment.</p>
+<p><strong>Action Time: </strong>Exact time in the round when an Entity is executing his action.</p>
+<p><strong>Post Time: </strong>Time in the round when an Entity&#x27;s action is accomplished and has its impact, repercussion, cool down, etc...</p>
+<p><strong>Anchor: </strong>Amount of a real world unit translated into &quot;1&quot; of any URPGS unit like Power, Rounds, etc…</p><div class="chapter-end"><a href="#top">Back to top ↑</a></div></section>
+  </main>
+</div>
+<script>
+document.querySelectorAll('.mobile-nav a').forEach(link => {
+  link.addEventListener('click', () => {
+    const menu = document.querySelector('.mobile-nav');
+    if (menu) menu.open = false;
+  });
+});
+</script>
 </body>
 </html>
