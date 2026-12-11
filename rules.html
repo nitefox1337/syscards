@@ -462,5 +462,41 @@ document.querySelectorAll('.mobile-nav a').forEach(link => {
   });
 });
 </script>
+
+<script>
+(async function loadLiveRules() {
+  const ids = [
+    'syscards', 'narration-modes', 'core-rules', 'power-velocity-focus',
+    'capability-efficiency', 'challenge', 'zones-resistances', 'dictionary'
+  ];
+  try {
+    const response = await fetch('./rules-content.json?v=' + Date.now());
+    if (!response.ok) throw new Error('Rules content is not available yet.');
+    const data = await response.json();
+    if (!Array.isArray(data.chapters) || data.chapters.length !== 8) {
+      throw new Error('The synchronized rules file does not contain all 8 chapters.');
+    }
+    data.chapters.forEach((chapter, index) => {
+      const section = document.getElementById(ids[index]);
+      if (!section || typeof chapter.html !== 'string') return;
+      const kicker = section.querySelector('.chapter-kicker')?.outerHTML || '';
+      const heading = section.querySelector('h2')?.outerHTML || '';
+      section.innerHTML = kicker + heading + chapter.html + '<div class="chapter-end"><a href="#top">Back to top ↑</a></div>';
+    });
+    const stamp = data.updated_at ? new Date(data.updated_at) : null;
+    if (stamp && !Number.isNaN(stamp.getTime())) {
+      const note = document.createElement('p');
+      note.id = 'rules-sync-status';
+      note.textContent = 'Rules synced: ' + stamp.toLocaleString();
+      note.style.cssText = 'margin:8px 0 0;color:var(--muted);font-size:.78rem';
+      document.querySelector('.intro')?.appendChild(note);
+    }
+  } catch (error) {
+    // Keep the bundled chapter text visible if the live copy is unavailable.
+    console.info('Using the bundled rules copy:', error.message);
+  }
+})();
+</script>
+
 </body>
 </html>
