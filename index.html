@@ -589,6 +589,16 @@ main{padding-top:18px}
  <div class="viewer-shell"><div class="viewer-head"><span id="viewerTitle">Card preview · tap anywhere to close</span></div><div class="viewer-scroll" id="viewerScroll"><div class="viewer-card" id="viewerCard"></div></div></div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="rules-footer">
+  <a class="rules-button" href="./rules.html">SysCards Rules</a>
+</div>
+<style>
+  .rules-footer { width:100%; max-width:1440px; margin:0 auto; padding:8px 22px 28px; display:flex; justify-content:center; }
+  .rules-button { display:inline-flex; align-items:center; justify-content:center; min-width:190px; padding:11px 22px; border:1px solid #55baff; border-radius:10px; background:linear-gradient(135deg,#176aa1,#174b75); color:#edf6ff; font:inherit; font-weight:700; text-decoration:none; text-align:center; box-shadow:0 8px 24px #0005; }
+  .rules-button:hover, .rules-button:focus-visible { border-color:#9be1ff; background:#204663; outline:none; }
+  @media (max-width:800px) { .rules-footer { padding:8px 12px 24px; } .rules-button { width:100%; } }
+</style>
+
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
