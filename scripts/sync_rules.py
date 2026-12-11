@@ -5,8 +5,11 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
+import hashlib
 from datetime import datetime, timezone
 from html import escape
+from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup, NavigableString, Tag
@@ -38,7 +41,6 @@ def clean_inline(node) -> str:
         tag = {"b": "strong", "i": "em"}.get(name, name)
         return f"<{tag}>{inner}</{tag}>" if tag != "br" else "<br>"
     if name == "a":
-        # Preserve link text, but don't import arbitrary styling or scripts.
         return inner
     return inner
 
@@ -54,7 +56,6 @@ def identify_chapter(text: str):
     for idx, (title, _anchor) in enumerate(CHAPTERS):
         if candidate == normalized(title):
             return idx
-    # Google Docs sometimes includes quotes around chapter titles or trailing punctuation.
     for idx, (title, _anchor) in enumerate(CHAPTERS):
         target = normalized(title)
         if candidate.startswith(target) and len(candidate) <= len(target) + 8:
@@ -62,13 +63,35 @@ def identify_chapter(text: str):
     return None
 
 
-def main() -> None:
-    request = Request(SOURCE_URL, headers={"User-Agent": "Mozilla/5.0 SysCardsRulesSync/1.0"})
-    with urlopen(request, timeout=45) as response:
+def fetch_published_document() -> bytes:
+    # A unique query string plus explicit no-cache headers helps prevent a
+    # cached copy of Google's published HTML being reused by the runner.
+    cache_buster = urlencode({"_syscards_sync": str(time.time_ns())})
+    separator = "&" if "?" in SOURCE_URL else "?"
+    fetch_url = f"{SOURCE_URL}{separator}{cache_buster}"
+
+    request = Request(
+        fetch_url,
+        headers={
+            "User-Agent": "Mozilla/5.0 SysCardsRulesSync/2.0",
+            "Cache-Control": "no-cache, no-store, max-age=0",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        },
+    )
+    with urlopen(request, timeout=60) as response:
         raw = response.read()
+        print(f"Fetched published document: HTTP {response.status}")
+        print(f"Final URL: {response.geturl().split('?', 1)[0]}")
+        print(f"Downloaded bytes: {len(raw)}")
+        print(f"Downloaded SHA-256: {hashlib.sha256(raw).hexdigest()}")
+        return raw
+
+
+def main() -> None:
+    raw = fetch_published_document()
     soup = BeautifulSoup(raw, "html.parser")
 
-    # Google Docs' published HTML normally puts the document body inside #contents.
     root = soup.find(id="contents") or soup.find("div", class_=re.compile(r"doc-content")) or soup.body or soup
     blocks = root.find_all(["h1", "h2", "h3", "h4", "h5", "h6", "p", "li"])
 
@@ -103,7 +126,7 @@ def main() -> None:
         raise RuntimeError("At least one chapter was empty; refusing to overwrite the last good sync.")
 
     payload = {
-        "source": SOURCE_URL.split("?", 1)[0],
+        "source": SOURCE_URL,
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "chapters": chapters,
     }
