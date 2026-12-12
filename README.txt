@@ -1,21 +1,15 @@
-# SysCards live rules sync
+SysCards Manager — Black Chrome icon update
 
-This adds an automatic content sync while keeping the existing `rules.html` UI and chapter navigation.
+This package uses the approved frameless chrome SC artwork as the single source for:
+- icons/apple-touch-icon.png (180x180)
+- icons/icon-192.png (192x192)
+- icons/icon-512.png (512x512)
 
-## Add these files to the root of your GitHub Pages repository
+The same icon-512.png is used by the in-app startup splash screen.
 
-- Replace the repository's existing `rules.html` with this folder's `rules.html`.
-- Copy `.github/workflows/sync-rules.yml` into the same path in your repository.
-- Copy `scripts/sync_rules.py` into `scripts/sync_rules.py`.
+Upload the contents of this folder to the app's existing deployment directory,
+preserving the icons/ subfolder. Keep your existing service-worker.js if your
+host already uses one; it was not part of the supplied project files.
 
-## One GitHub setting
-
-In the repository, open **Settings → Actions → General → Workflow permissions** and select **Read and write permissions**, then save.
-
-## Test it
-
-Open **Actions → Sync SysCards rules from Google Docs → Run workflow**. The first run downloads the published Google Doc and creates `rules-content.json`. Later runs check every 15 minutes and commit only when the rules have changed.
-
-The published Google Doc must remain publicly viewable. Keep its existing automatic republishing setting enabled.
-
-The current text bundled inside `rules.html` remains as a fallback if the sync file is unavailable. The sync script refuses to overwrite the last good version if it cannot detect all eight chapter headings.
+iOS controls its native Home Screen launch presentation; the HTML splash is
+shown once the app document begins rendering.

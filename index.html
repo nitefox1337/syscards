@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#07111d">
+  <meta name="theme-color" content="#090A0C">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SysCards">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <title>SysCards Manager</title>
 <style>
@@ -16,7 +17,7 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#132b42 0,#07111d 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
 button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid #376080;background:#17334a;color:var(--text);border-radius:9px;padding:9px 13px}button:hover{border-color:var(--blue);background:#204663}button.primary{background:linear-gradient(135deg,#176aa1,#174b75);border-color:#55baff}button.danger{border-color:#85434a;color:#ffc0c0;background:#3a2028}button:disabled{opacity:.45;cursor:not-allowed}
 header{height:auto;min-height:68px;padding:14px 22px;margin-top:18px;border-top:1px solid #27445c;background:#091724eF;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;top:auto;z-index:1;backdrop-filter:blur(12px)}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:38px;height:38px;border:1px solid var(--blue);border-radius:11px;display:grid;place-items:center;color:var(--cyan);font-weight:800;box-shadow:0 0 18px #319bd944}.brand h1{font-size:19px;margin:0;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border:1px solid #777d85;border-radius:10px;display:grid;place-items:center;overflow:hidden;background:#090A0C;box-shadow:0 0 16px #c7ccd322}.logo img{display:block;width:100%;height:100%;object-fit:cover}.brand h1{font-size:19px;margin:0;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
 header .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .save-status{font-size:11px;color:var(--muted);padding:0 5px;white-space:nowrap}.save-status::before{content:'●';color:#62d69b;margin-right:6px}.save-status.error::before{color:#ff7474}
 main{max-width:1440px;margin:auto;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px}
@@ -509,10 +510,26 @@ main{padding-top:18px}
   }
 }
 
+
+/* Black Chrome startup screen */
+#startupSplash{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px;background:radial-gradient(ellipse at 50% 42%,#22252A 0%,#111316 42%,#090A0C 78%);opacity:1;visibility:visible;transition:opacity .48s ease,visibility .48s ease}
+#startupSplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#startupSplash img{width:min(58vw,260px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:24px;box-shadow:0 18px 54px #000b,0 0 28px #c8cdd322}
+#startupSplash .splash-title{color:#E2E5E9;font-size:clamp(19px,4vw,25px);font-weight:650;letter-spacing:.075em;text-align:center;text-shadow:0 2px 12px #fff2}
+#startupSplash .splash-track{width:112px;height:2px;background:#454A52;overflow:hidden;border-radius:2px}
+#startupSplash .splash-track::after{content:"";display:block;width:42%;height:100%;background:linear-gradient(90deg,#9299A3,#F1F2F4,#9299A3);box-shadow:0 0 9px #e2e5e988;animation:splashShimmer 1.35s ease-in-out infinite}
+@keyframes splashShimmer{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){#startupSplash{transition:none}#startupSplash .splash-track::after{animation:none;width:100%}}
+
 </style>
 
 </head>
 <body>
+<div id="startupSplash" role="status" aria-label="Loading SysCards Manager">
+  <img src="./icons/icon-512.png" alt="SysCards Manager chrome SC emblem">
+  <div class="splash-title">SysCards Manager</div>
+  <div class="splash-track" aria-hidden="true"></div>
+</div>
 <input id="fileInput" type="file" accept="image/*" multiple>
 <input id="backupInput" type="file" accept="application/json,.json">
 <section class="panel active-panel active-top" id="activePanel">
@@ -536,7 +553,7 @@ main{padding-top:18px}
   </aside>
 </main>
 <header>
-  <div class="brand"><div class="logo">SC</div><div><h1>SysCards Manager</h1><small>Deck &amp; Entity Control</small></div></div>
+  <div class="brand"><div class="logo"><img src="./icons/icon-192.png" alt=""></div><div><h1>SysCards Manager</h1><small>Deck &amp; Entity Control</small></div></div>
   <div class="actions">
     <button id="importBtn" class="primary">＋ Import cards</button>
     <button id="newDeckBtn">＋ New deck</button>
@@ -1154,7 +1171,13 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', releaseScreenWakeLock);
 keepScreenAwake();
 
-load();
+load().finally(() => {
+  const splash = document.getElementById('startupSplash');
+  if (splash) {
+    splash.classList.add('is-hidden');
+    window.setTimeout(() => splash.remove(), 550);
+  }
+});
 })();
 </script>
 
