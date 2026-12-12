@@ -354,13 +354,21 @@ main{padding-top:18px}
   position:fixed;top:8px;right:8px;z-index:100;
   width:36px;height:36px;min-width:0;padding:0;
   display:grid;place-items:center;font-size:19px;line-height:1;
-  border-radius:8px;background:#17334aee;
+  border:1px solid #737b86;
+  border-radius:8px;
+  color:#e2e5e9;
+  background:linear-gradient(145deg,#555d67 0%,#252a31 48%,#111418 100%);
+  box-shadow:inset 0 1px #ffffff35,0 4px 12px #000a;
 }
 /* PWA install affordance: shown in browser mode, hidden once installed. */
 #installAppBtn{
   position:fixed;left:50%;bottom:14px;transform:translateX(-50%);
-  z-index:90;border:1px solid #55baff;background:#123b58;
-  box-shadow:0 8px 28px #0008;border-radius:999px;
+  z-index:90;
+  border:1px solid #858d98;
+  color:#f1f2f4;
+  background:linear-gradient(180deg,#626a75 0%,#30353d 48%,#171a1f 100%);
+  box-shadow:inset 0 1px #ffffff45,0 8px 28px #000a;
+  border-radius:999px;
   padding:10px 18px;font-weight:650;white-space:nowrap;
 }
 @media (display-mode: standalone){
@@ -597,6 +605,257 @@ main{padding-top:18px}
   .rules-button { display:inline-flex; align-items:center; justify-content:center; min-width:190px; padding:11px 22px; border:1px solid #55baff; border-radius:10px; background:linear-gradient(135deg,#176aa1,#174b75); color:#edf6ff; font:inherit; font-weight:700; text-decoration:none; text-align:center; box-shadow:0 8px 24px #0005; }
   .rules-button:hover, .rules-button:focus-visible { border-color:#9be1ff; background:#204663; outline:none; }
   @media (max-width:800px) { .rules-footer { padding:8px 12px 24px; } .rules-button { width:100%; } }
+</style>
+
+
+<style id="black-chrome-theme">
+/* Black Chrome theme — visual-only overrides; app logic and card artwork stay untouched. */
+:root {
+  color-scheme: dark;
+  --bg: #090a0c;
+  --panel: #17191d;
+  --panel2: #22252a;
+  --line: #454a52;
+  --blue: #c3c9d1;
+  --cyan: #eef1f5;
+  --text: #f1f2f4;
+  --muted: #9299a3;
+  --danger: #ff858b;
+}
+html, body {
+  background: #090a0c;
+  color: var(--text);
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% -18%, #343941 0, #171a1f 28%, #0b0c0f 66%, #070809 100%);
+}
+header {
+  background: linear-gradient(180deg, #292d33f5 0%, #171a1ef2 48%, #101215f5 100%);
+  border: 1px solid #555b64;
+  border-left: 0;
+  border-right: 0;
+  box-shadow: 0 10px 32px #0009, inset 0 1px #ffffff20, inset 0 -1px #000;
+}
+.brand h1 { color: #f4f5f7; text-shadow: 0 1px 2px #000; }
+.brand small, .section-title, .hint, .toolbar p, .card-sub, .deck-count,
+.save-status, .active-head span { color: #a0a6af; }
+.logo {
+  color: #f2f4f7;
+  border: 1px solid #c5cbd3;
+  background: linear-gradient(145deg, #777e88 0%, #282c32 34%, #090a0c 68%, #565d67 100%);
+  box-shadow: inset 0 1px 2px #ffffff75, inset 0 -2px 4px #000,
+              0 0 0 1px #000, 0 4px 16px #000b;
+  text-shadow: 0 1px 2px #000;
+}
+.panel, .card-tile, .modal, .preview-wrap, .viewer-shell {
+  background: linear-gradient(150deg, #24272d 0%, #181b20 48%, #111316 100%);
+  border: 1px solid #4a5059;
+  box-shadow: 0 14px 34px #0009, inset 0 1px #ffffff0d;
+}
+.sidebar { background: linear-gradient(155deg, #22252a, #141619 75%); }
+.toolbar { background: linear-gradient(110deg, #282c32, #171a1e 65%, #111316); }
+.active-panel {
+  border-color: #858d98;
+  background: linear-gradient(115deg, #30353c 0%, #1c2025 52%, #121518 100%);
+  box-shadow: 0 12px 30px #0009, inset 0 1px #ffffff20;
+}
+.active-head strong { color: #e7eaf0; text-shadow: 0 1px 2px #000; }
+.active-slot {
+  color: #a6adb7;
+  border-color: #666e79;
+  background: linear-gradient(145deg, #101215, #252a31 55%, #101215);
+  box-shadow: inset 0 1px 5px #000b, inset 0 1px #ffffff0a;
+}
+.active-slot.filled {
+  border-color: #c0c6ce;
+  background: linear-gradient(145deg, #343941, #1b1f24 58%, #101215);
+}
+.active-slot .slot-name {
+  color: #f0f2f5;
+  background: #090a0ce8;
+  border: 1px solid #555b64;
+}
+.card-tile {
+  background: linear-gradient(155deg, #2a2e34 0%, #1b1e23 45%, #111316 100%);
+  border-color: #4d535d;
+}
+.card-tile:hover {
+  border-color: #b9c0c9;
+  box-shadow: 0 12px 30px #000b, inset 0 1px #ffffff20;
+  transform: translateY(-2px);
+}
+.mini-preview, .active-mini, .preview, .viewer-card {
+  background: #050607;
+}
+button, .rules-button {
+  color: #f1f3f6;
+  border: 1px solid #747c87;
+  background: linear-gradient(180deg, #555c66 0%, #30353d 42%, #1b1e23 100%);
+  box-shadow: inset 0 1px #ffffff45, inset 0 -1px #0008, 0 3px 8px #0006;
+  text-shadow: 0 1px 1px #0009;
+}
+button:hover, .rules-button:hover, .rules-button:focus-visible {
+  color: #fff;
+  border-color: #e0e4e9;
+  background: linear-gradient(180deg, #747c87 0%, #424851 45%, #25292f 100%);
+  box-shadow: inset 0 1px #ffffff65, 0 0 0 1px #c5cbd333, 0 5px 14px #0008;
+}
+button.primary {
+  color: #fff;
+  border-color: #c5cbd3;
+  background: linear-gradient(180deg, #858d98 0%, #555d68 30%, #292e35 72%, #171a1f 100%);
+  box-shadow: inset 0 1px #ffffff80, inset 0 -1px #0009, 0 4px 12px #0008;
+}
+button.primary:hover {
+  border-color: #fff;
+  background: linear-gradient(180deg, #aeb5be 0%, #6d7580 35%, #343941 100%);
+}
+button.danger, .active-slot .remove {
+  color: #ffc4c7;
+  border-color: #98565c;
+  background: linear-gradient(180deg, #65343a, #321d22);
+}
+.deck-item button.selected {
+  color: #fff;
+  border-color: #929aa5;
+  background: linear-gradient(110deg, #454b54, #24282e);
+  box-shadow: inset 0 1px #ffffff24;
+}
+.field label { color: #c3c8d0; }
+.field input, .field textarea, .field select,
+#editorModal .editor-overlay-input {
+  color: #f1f2f4;
+  border-color: #555d67;
+  background: linear-gradient(180deg, #0d0f12, #1a1d22);
+  box-shadow: inset 0 2px 5px #0009, 0 1px #ffffff08;
+}
+.field input:focus, .field textarea:focus, .field select:focus,
+#editorModal .editor-overlay-input:focus {
+  outline: none;
+  border-color: #c4cbd4;
+  box-shadow: 0 0 0 2px #c4cbd433, inset 0 2px 5px #0009;
+}
+.modal { background: linear-gradient(145deg, #25292f, #14171b 70%); }
+.modal-head, .viewer-head {
+  color: #f1f2f4;
+  background: linear-gradient(180deg, #363b43, #1a1d22);
+  border-bottom: 1px solid #555c66;
+}
+.modal-foot { border-top-color: #4b515a; }
+.modal-backdrop { background: #000d; }
+.image-viewer { background: #020304f5; }
+.viewer-shell { background: #050607; }
+.toast {
+  color: #f4f5f7;
+  background: linear-gradient(135deg, #444b55, #1b1e23);
+  border-color: #aeb5bf;
+  box-shadow: 0 8px 30px #000b, inset 0 1px #ffffff30;
+}
+.empty { border-color: #626a75; color: #aeb4bd; }
+.empty b { color: #f1f2f4; }
+.rules-button {
+  border-color: #aeb5bf;
+  background: linear-gradient(180deg, #777f89, #343941 50%, #1a1d22);
+}
+.save-status::before { color: #c6d8cc; }
+.save-status.error::before { color: #ff858b; }
+.drop-active { outline-color: #e4e8ed; }
+@media (prefers-reduced-motion: no-preference) {
+  button, .rules-button, .card-tile { transition: border-color .16s ease, background .16s ease, box-shadow .16s ease, transform .16s ease; }
+}
+
+/* Dedicated hover states for the floating Full Screen and Install controls. */
+#fullscreenBtn:hover, #fullscreenBtn:focus-visible {
+  color: #fff;
+  border-color: #f0f2f5;
+  background: linear-gradient(145deg, #aeb5bf 0%, #555d68 42%, #24282e 100%);
+  box-shadow: inset 0 1px #ffffff9c, 0 0 0 2px #cbd1da44, 0 6px 18px #000c;
+  transform: translateY(-1px);
+}
+#installAppBtn:hover, #installAppBtn:focus-visible {
+  color: #fff;
+  border-color: #f0f2f5;
+  background: linear-gradient(180deg, #aeb5bf 0%, #626a75 38%, #292e35 100%);
+  box-shadow: inset 0 1px #ffffff9c, 0 0 0 2px #cbd1da44, 0 8px 24px #000c;
+  transform: translateX(-50%) translateY(-2px);
+}
+#fullscreenBtn:active, #installAppBtn:active {
+  filter: brightness(1.12);
+  box-shadow: inset 0 2px 5px #0009, 0 2px 8px #0009;
+}
+#fullscreenBtn:focus-visible, #installAppBtn:focus-visible {
+  outline: 2px solid #e2e5e9;
+  outline-offset: 3px;
+}
+
+/* Additional Black Chrome polish: every interactive state, including the Rules link. */
+button:not(:disabled):hover,
+button:not(:disabled):focus-visible,
+a.rules-button:hover,
+a.rules-button:focus-visible,
+.deck-item button:not(:disabled):hover,
+.tile-actions button:not(:disabled):hover {
+  color: #fff;
+  border-color: #e5e9ee;
+  background: linear-gradient(180deg, #858d98 0%, #4b525c 42%, #24282e 100%);
+  box-shadow: inset 0 1px #ffffff75, inset 0 -1px #0009,
+              0 0 0 1px #cbd2dc35, 0 6px 16px #000a;
+}
+button.primary:not(:disabled):hover {
+  color: #fff;
+  border-color: #fff;
+  background: linear-gradient(180deg, #c0c6ce 0%, #747c87 32%, #3b414a 72%, #20242a 100%);
+  box-shadow: inset 0 1px #ffffffa0, inset 0 -1px #0009, 0 6px 18px #000b;
+}
+button.danger:not(:disabled):hover,
+.active-slot .remove:not(:disabled):hover {
+  color: #fff0f1;
+  border-color: #e39aa0;
+  background: linear-gradient(180deg, #99545c 0%, #63343b 48%, #321d22 100%);
+  box-shadow: inset 0 1px #ffffff45, 0 0 0 1px #e39aa033, 0 5px 14px #0009;
+}
+button:focus-visible,
+a.rules-button:focus-visible,
+.deck-item button:focus-visible {
+  outline: 2px solid #dce2e9;
+  outline-offset: 3px;
+}
+button:active:not(:disabled),
+a.rules-button:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px #000b, 0 1px 3px #0008;
+}
+button:disabled {
+  color: #777e87;
+  border-color: #343940;
+  background: linear-gradient(180deg, #292d33, #171a1e);
+  box-shadow: none;
+  text-shadow: none;
+  cursor: not-allowed;
+}
+.rules-footer {
+  padding-top: 14px;
+  padding-bottom: 30px;
+}
+a.rules-button {
+  color: #f5f6f8;
+  border: 1px solid #c4cbd4;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #8a929d 0%, #555d68 32%, #292e35 72%, #171a1f 100%);
+  box-shadow: inset 0 1px #ffffff85, inset 0 -1px #0009, 0 5px 16px #0009;
+  text-shadow: 0 1px 2px #000b;
+  letter-spacing: .02em;
+}
+a.rules-button:hover,
+a.rules-button:focus-visible {
+  color: #fff;
+  border-color: #f2f4f7;
+  background: linear-gradient(180deg, #b5bcc5 0%, #747c87 35%, #3a4049 76%, #202329 100%);
+  box-shadow: inset 0 1px #ffffffb0, 0 0 0 1px #dce2e933, 0 8px 22px #000b;
+}
+a.rules-button:active { transform: translateY(1px); }
+
 </style>
 
 <script>
