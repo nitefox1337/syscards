@@ -8,9 +8,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SysCards">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="preload" as="image" href="./icons/icon-512.png?v=20261213a" fetchpriority="high">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=20261213a">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=20261213a">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261213a">
 <title>SysCards Manager</title>
 <style>
 :root{--bg:#07111d;--panel:#101e2c;--panel2:#15283a;--line:#29445c;--blue:#55baff;--cyan:#9be1ff;--text:#edf6ff;--muted:#9bb0c3;--danger:#ff7474}
@@ -521,12 +522,16 @@ main{padding-top:18px}
 @keyframes splashShimmer{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
 @media(prefers-reduced-motion:reduce){#startupSplash{transition:none}#startupSplash .splash-track::after{animation:none;width:100%}}
 
+
+/* Shared master branding: splash and in-page footer/header mark use the same chrome asset. */
+.brand .logo{width:42px;height:42px;flex:0 0 42px;padding:0;border:1px solid #777d85;border-radius:10px;overflow:hidden;background:#090A0C;display:block;box-shadow:0 0 16px #c7ccd322}
+.brand .logo img{display:block;width:100%;height:100%;object-fit:cover}
 </style>
 
 </head>
 <body>
 <div id="startupSplash" role="status" aria-label="Loading SysCards Manager">
-  <img src="./icons/icon-512.png" alt="SysCards Manager chrome SC emblem">
+  <img src="./icons/icon-512.png?v=20261213a" alt="SysCards Manager chrome SC emblem" fetchpriority="high">
   <div class="splash-title">SysCards Manager</div>
   <div class="splash-track" aria-hidden="true"></div>
 </div>
@@ -553,7 +558,7 @@ main{padding-top:18px}
   </aside>
 </main>
 <header>
-  <div class="brand"><div class="logo"><img src="./icons/icon-192.png" alt=""></div><div><h1>SysCards Manager</h1><small>Deck &amp; Entity Control</small></div></div>
+  <div class="brand"><div class="logo"><img src="./icons/icon-192.png?v=20261213a" alt="SysCards Manager logo" width="42" height="42" fetchpriority="high"></div><div><h1>SysCards Manager</h1><small>Deck &amp; Entity Control</small></div></div>
   <div class="actions">
     <button id="importBtn" class="primary">＋ Import cards</button>
     <button id="newDeckBtn">＋ New deck</button>
@@ -622,6 +627,10 @@ main{padding-top:18px}
   .rules-button { display:inline-flex; align-items:center; justify-content:center; min-width:190px; padding:11px 22px; border:1px solid #55baff; border-radius:10px; background:linear-gradient(135deg,#176aa1,#174b75); color:#edf6ff; font:inherit; font-weight:700; text-decoration:none; text-align:center; box-shadow:0 8px 24px #0005; }
   .rules-button:hover, .rules-button:focus-visible { border-color:#9be1ff; background:#204663; outline:none; }
   @media (max-width:800px) { .rules-footer { padding:8px 12px 24px; } .rules-button { width:100%; } }
+
+/* Shared master branding: splash and in-page footer/header mark use the same chrome asset. */
+.brand .logo{width:42px;height:42px;flex:0 0 42px;padding:0;border:1px solid #777d85;border-radius:10px;overflow:hidden;background:#090A0C;display:block;box-shadow:0 0 16px #c7ccd322}
+.brand .logo img{display:block;width:100%;height:100%;object-fit:cover}
 </style>
 
 
@@ -873,6 +882,10 @@ a.rules-button:focus-visible {
 }
 a.rules-button:active { transform: translateY(1px); }
 
+
+/* Shared master branding: splash and in-page footer/header mark use the same chrome asset. */
+.brand .logo{width:42px;height:42px;flex:0 0 42px;padding:0;border:1px solid #777d85;border-radius:10px;overflow:hidden;background:#090A0C;display:block;box-shadow:0 0 16px #c7ccd322}
+.brand .logo img{display:block;width:100%;height:100%;object-fit:cover}
 </style>
 
 <script>
@@ -1110,7 +1123,9 @@ installAppBtn.addEventListener('click', async () => {
 refreshInstallButton();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js').catch(err =>
+    navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' }).then(registration => {
+      registration.update().catch(() => {});
+    }).catch(err =>
       console.warn('Service worker registration failed:', err)
     );
   });

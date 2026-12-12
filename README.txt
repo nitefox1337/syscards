@@ -1,15 +1,18 @@
-SysCards Manager — Black Chrome icon update
+SysCards Manager — Shared Logo Fix
 
-This package uses the approved frameless chrome SC artwork as the single source for:
-- icons/apple-touch-icon.png (180x180)
-- icons/icon-192.png (192x192)
-- icons/icon-512.png (512x512)
+This package updates the same approved chrome SC master artwork in every visible brand location.
 
-The same icon-512.png is used by the in-app startup splash screen.
+Files to upload to the GitHub Pages site root:
+- index.html
+- manifest.webmanifest
+- icons/apple-touch-icon.png
+- icons/icon-192.png
+- icons/icon-512.png
 
-Upload the contents of this folder to the app's existing deployment directory,
-preserving the icons/ subfolder. Keep your existing service-worker.js if your
-host already uses one; it was not part of the supplied project files.
+The HTML now uses the same cache-busted approved image for the startup splash and the in-page brand mark. The manifest icon URLs are also versioned. The service-worker registration requests an update check with HTTP cache bypass.
 
-iOS controls its native Home Screen launch presentation; the HTML splash is
-shown once the app document begins rendering.
+Important: the live site previously returned the old text-only “SC” header mark in its HTML. Uploading only the PNG files will not fix that. Replace index.html as well as the manifest and icons.
+
+If an installed PWA still shows a stale page after deployment, fully close it and clear the site's stored data/cache, or uninstall and reinstall the PWA. An existing service worker may continue serving its old cached HTML until its own cache policy updates. The original service-worker.js was not included in the supplied project files, so this package does not replace it.
+
+The app's card-management JavaScript and data model are otherwise unchanged.
