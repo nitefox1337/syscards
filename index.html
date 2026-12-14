@@ -886,6 +886,107 @@ a.rules-button:active { transform: translateY(1px); }
 /* Shared master branding: splash and in-page footer/header mark use the same chrome asset. */
 .brand .logo{width:42px;height:42px;flex:0 0 42px;padding:0;border:1px solid #777d85;border-radius:10px;overflow:hidden;background:#090A0C;display:block;box-shadow:0 0 16px #c7ccd322}
 .brand .logo img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* ===== Card layout v3: positions measured from the new chrome template (1010x1557).
+   Centre-anchored, % of card box, font sizes in cqw so edit/normal/zoom/active all match. ===== */
+.preview .overlay-field,
+.mini-preview .overlay-field,
+.active-mini .overlay-field,
+.viewer-card .overlay-field,
+#editorModal .editor-overlay-input{
+  position:absolute !important;transform:translate(-50%,-50%) !important;
+  text-align:center !important;font-weight:700 !important;line-height:1.1 !important;
+  box-sizing:border-box;margin:0 !important;min-width:0;
+}
+.preview .overlay-field,
+.mini-preview .overlay-field,
+.active-mini .overlay-field,
+.viewer-card .overlay-field {
+  color:#0d0e10 !important;text-shadow:0 1px 0 #ffffff55;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.preview .overlay-field.name,
+.mini-preview .overlay-field.name,
+.active-mini .overlay-field.name,
+.viewer-card .overlay-field.name,
+#editorModal .editor-overlay-input.name{left:22.95% !important;top:4.76% !important;width:28.95% !important;font-size:3.4cqw !important;}
+#editorModal .editor-overlay-input.name{height:4.6% !important;}
+.preview .overlay-field.tag,
+.mini-preview .overlay-field.tag,
+.active-mini .overlay-field.tag,
+.viewer-card .overlay-field.tag,
+#editorModal .editor-overlay-input.tag{left:77.05% !important;top:5.08% !important;width:28.95% !important;font-size:3.4cqw !important;}
+#editorModal .editor-overlay-input.tag{height:4.6% !important;}
+.preview .overlay-field.fcs,
+.mini-preview .overlay-field.fcs,
+.active-mini .overlay-field.fcs,
+.viewer-card .overlay-field.fcs,
+#editorModal .editor-overlay-input.fcs{left:34.9% !important;top:47.5% !important;width:30% !important;font-size:4.2cqw !important;}
+#editorModal .editor-overlay-input.fcs{height:5.2% !important;}
+.preview .overlay-field.vel,
+.mini-preview .overlay-field.vel,
+.active-mini .overlay-field.vel,
+.viewer-card .overlay-field.vel,
+#editorModal .editor-overlay-input.vel{left:39.1% !important;top:54.3% !important;width:31% !important;font-size:4.2cqw !important;}
+#editorModal .editor-overlay-input.vel{height:5.2% !important;}
+.preview .overlay-field.pow,
+.mini-preview .overlay-field.pow,
+.active-mini .overlay-field.pow,
+.viewer-card .overlay-field.pow,
+#editorModal .editor-overlay-input.pow{left:43.8% !important;top:61.7% !important;width:27% !important;font-size:4.2cqw !important;}
+#editorModal .editor-overlay-input.pow{height:5.2% !important;}
+.preview .overlay-field.fcsCircle,
+.mini-preview .overlay-field.fcsCircle,
+.active-mini .overlay-field.fcsCircle,
+.viewer-card .overlay-field.fcsCircle,
+#editorModal .editor-overlay-input.fcsCircle{left:11.4% !important;top:46.92% !important;width:9.5% !important;font-size:3.4cqw !important;}
+#editorModal .editor-overlay-input.fcsCircle{height:4.0% !important;}
+.preview .overlay-field.velCircle,
+.mini-preview .overlay-field.velCircle,
+.active-mini .overlay-field.velCircle,
+.viewer-card .overlay-field.velCircle,
+#editorModal .editor-overlay-input.velCircle{left:14.9% !important;top:54.3% !important;width:9.5% !important;font-size:3.4cqw !important;}
+#editorModal .editor-overlay-input.velCircle{height:4.0% !important;}
+.preview .overlay-field.powCircle,
+.mini-preview .overlay-field.powCircle,
+.active-mini .overlay-field.powCircle,
+.viewer-card .overlay-field.powCircle,
+#editorModal .editor-overlay-input.powCircle{left:21.3% !important;top:61.83% !important;width:11.5% !important;font-size:3.8cqw !important;}
+#editorModal .editor-overlay-input.powCircle{height:4.5% !important;}
+.preview .overlay-field.softRes,
+.mini-preview .overlay-field.softRes,
+.active-mini .overlay-field.softRes,
+.viewer-card .overlay-field.softRes,
+#editorModal .editor-overlay-input.softRes{left:16.0% !important;top:71.06% !important;width:19% !important;font-size:2.6cqw !important;}
+#editorModal .editor-overlay-input.softRes{height:4.16% !important;}
+.preview .overlay-field.firmRes,
+.mini-preview .overlay-field.firmRes,
+.active-mini .overlay-field.firmRes,
+.viewer-card .overlay-field.firmRes,
+#editorModal .editor-overlay-input.firmRes{left:38.3% !important;top:71.06% !important;width:19% !important;font-size:2.6cqw !important;}
+#editorModal .editor-overlay-input.firmRes{height:4.16% !important;}
+.preview .overlay-field.solidRes,
+.mini-preview .overlay-field.solidRes,
+.active-mini .overlay-field.solidRes,
+.viewer-card .overlay-field.solidRes,
+#editorModal .editor-overlay-input.solidRes{left:60.9% !important;top:71.06% !important;width:19% !important;font-size:2.6cqw !important;}
+#editorModal .editor-overlay-input.solidRes{height:4.16% !important;}
+.preview .overlay-field.info,
+.mini-preview .overlay-field.info,
+.active-mini .overlay-field.info,
+.viewer-card .overlay-field.info,
+#editorModal .editor-overlay-input.info{left:37.1% !important;top:82.54% !important;width:57% !important;font-size:2.8cqw !important;white-space:pre-wrap !important;padding:0 2px !important;max-height:7.68%;line-height:1.15 !important;}
+#editorModal .editor-overlay-input.info{height:7.68% !important;}
+.preview .overlay-field.efc,
+.mini-preview .overlay-field.efc,
+.active-mini .overlay-field.efc,
+.viewer-card .overlay-field.efc,
+#editorModal .editor-overlay-input.efc{left:74.1% !important;top:82.8% !important;width:11% !important;font-size:5.2cqw !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:clip !important;line-height:1 !important;}
+#editorModal .editor-overlay-input.efc{height:6.0% !important;}
+#editorModal .editor-overlay-input{padding:0 2px !important;color:#f1f2f4 !important;text-shadow:none !important;text-overflow:clip !important}
+.active-slot .active-mini.mini-preview,.mini-preview,.preview{aspect-ratio:1010 / 1557}
+.active-mini>img,.mini-preview>img,.preview>img{object-fit:fill}
+.preview .overlay-field,.mini-preview .overlay-field,.active-mini .overlay-field,.viewer-card .overlay-field{height:auto !important}
 </style>
 
 <script>
@@ -1024,8 +1125,8 @@ function openEditor(id,focusKey=null){const c=state.cards.find(x=>x.id===id);if(
  const preview=$('cardPreview');
  preview.querySelectorAll('.editor-overlay-input').forEach(el=>el.remove());
  Object.entries(map).forEach(([key,targetId])=>{
-  const field=(key==='info'||key==='name')?document.createElement('textarea'):document.createElement('input');
-  if(key!=='info'&&key!=='name')field.type='text';
+  const field=key==='info'?document.createElement('textarea'):document.createElement('input');
+  if(key!=='info')field.type='text';
   if(key==='name')field.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
   field.className='overlay-field editor-overlay-input '+key+
    (['left1','left2','left3','right1','right2','right3','blockL1','blockR1','blockL2','blockR2'].includes(key)?' side-field':'');
@@ -1196,5 +1297,33 @@ load().finally(() => {
 })();
 </script>
 
+
+<script>
+/* Auto-fit: when a card is shown small (grid, active slots) or zoomed, shrink any overlay text that
+   would overflow its box. Font sizes are in cqw so they already scale with the card; this only
+   steps them down further for long values, never below 45% of the design size. */
+(function(){
+  const SEL='.mini-preview .overlay-field,.active-mini .overlay-field,.viewer-card .overlay-field';
+  const CONT='.mini-preview,.active-mini,.viewer-card';
+  let queued=false;const ro=window.ResizeObserver?new ResizeObserver(()=>schedule()):null;
+  function overflows(el){return el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1}
+  function fit(el){
+    el.style.removeProperty('font-size');
+    if(!el.textContent||!el.clientWidth)return;
+    const base=parseFloat(getComputedStyle(el).fontSize);if(!base)return;
+    let size=base;
+    while(overflows(el)&&size>base*0.45){size*=0.93;el.style.setProperty('font-size',size+'px','important')}
+  }
+  function run(){
+    queued=false;
+    document.querySelectorAll(CONT).forEach(c=>{if(ro&&!c.__fitObs){ro.observe(c);c.__fitObs=true}});
+    document.querySelectorAll(SEL).forEach(fit);
+  }
+  function schedule(){if(queued)return;queued=true;requestAnimationFrame(run)}
+  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('resize',schedule);window.addEventListener('load',schedule);
+  schedule();
+})();
+</script>
 </body>
 </html>
