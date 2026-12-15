@@ -537,6 +537,26 @@ main{padding-top:18px}
 }
 
 
+/* Long-press tooltips on the zoomed card */
+.viewer-card .tip-region{
+  position:absolute;transform:translate(-50%,-50%);z-index:3;min-height:24px;
+  background:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+#cardTip{
+  display:none;position:fixed;z-index:5;box-sizing:border-box;
+  width:max-content;max-width:min(88vw,340px);max-height:calc(100vh - 16px);overflow:auto;
+  padding:10px 12px;border-radius:10px;background:#14171c;color:#f1f2f4;
+  border:1px solid #343a45;box-shadow:0 8px 28px #000a;font-size:14px;line-height:1.35;
+  -webkit-user-select:none;user-select:none;
+}
+#cardTip.show{display:block}
+#cardTip .tip-head{font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+#cardTip .tip-head b{font-weight:800}
+#cardTip .tip-sep{height:1px;background:#3a414c;margin:8px 0}
+#cardTip .tip-desc{font-size:13px;color:#c5cad3;white-space:pre-line}
+
+
 /* Black Chrome startup screen */
 #startupSplash{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px;background:radial-gradient(ellipse at 50% 42%,#22252A 0%,#111316 42%,#090A0C 78%);opacity:1;visibility:visible;transition:opacity .48s ease,visibility .48s ease}
 #startupSplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
@@ -1081,12 +1101,89 @@ function showOriginal(card){
  const wrap=$('viewerCard');wrap.innerHTML='';
  const im=document.createElement('img');im.alt='Edited card fitted to the screen';im.src=card.image;
  im.onload=fitViewerCard;
- wrap.append(im);addCardOverlays(wrap,card);
+ wrap.append(im);addCardOverlays(wrap,card);addTipRegions(wrap,card);hideTip();
  $('viewerTitle').textContent=(card.fields?.name||card.originalName||'Card')+' · tap anywhere to close';
  $('imageViewer').classList.add('open');
  requestAnimationFrame(fitViewerCard);
 }
-function closeViewer(){$('imageViewer').classList.remove('open');$('viewerCard').innerHTML='';$('viewerCard').style.width='';$('viewerCard').style.height=''}
+function closeViewer(){hideTip();$('imageViewer').classList.remove('open');$('viewerCard').innerHTML='';$('viewerCard').style.width='';$('viewerCard').style.height=''}
+/* ===== Long-press tooltips on the zoomed card =====
+   Hold ~0.5s on a field region of the zoomed card to see its full title, the value the player
+   entered, and what the field is for. A tap anywhere else closes the tooltip (without closing
+   the viewer). Edit the texts below; each entry is title + description. */
+const CARD_TIPS={
+ name:{title:'Name',desc:'Name of the Entity on this card.'},
+ tag:{title:'#',desc:'"#" represents the Creature that owns this card. Leave blank on the Creature Card or write the Creature name again.'},
+ info:{title:'Info',desc:'All properties of the entity on this card are written here.'},
+ pow:{title:'Power Translation',desc:'Name of the main energy produced and available to the entity on this card.'},
+ vel:{title:'Velocity Translation',desc:'Name of the main energy used by the entity on this card to ensure its velocity.'},
+ fcs:{title:'Focus Translation',desc:'Name of the main energy used by the entity on this card to ensure its focus.'},
+ powCircle:{title:'Power',desc:'Power is the maximum energy amount produced by the entity on this card, available to the entity at all times.'},
+ velCircle:{title:'Velocity',desc:'Velocity represents the number of consecutive actions the entity on this card can execute in one round.'},
+ fcsCircle:{title:'Focus',desc:'Focus represents the number of simultaneous actions the entity on this card can execute at the same time.'},
+ efc:{title:'#efc / con / int',desc:'CharCard: Condition. Condition of the entity on this CharCard.\nCapCard: Efficiency. Efficiency of the entity that owns this CapCard. (check the "#" tab to see the entity owning this card).\nTCard: Integrity. Integrity of the tool on this Card.'},
+ softRes:{title:'Crucial Zone Resistance',desc:'Resistance of the Crucial Zone of the Entity on this card.'},
+ firmRes:{title:'Functional Zone Resistance',desc:'Resistance of the Functional Zone of the Entity on this card.'},
+ solidRes:{title:'Safe Zone Resistance',desc:'Resistance of the Safe Zone of the Entity on this card.'}
+};
+/* press regions = the editing boxes: [centre-left %, centre-top %, width %, height %] of the card */
+const TIP_GEO={
+ name:[22.95,4.76,28.95,4.6],tag:[77.05,5.08,28.95,4.6],info:[37.1,82.54,57,7.68],
+ pow:[43.8,61.7,27,5.2],vel:[39.1,54.3,31,5.2],fcs:[34.9,47.5,30,5.2],
+ powCircle:[21.894,61.83,11.5,4.5],velCircle:[15.296,54.3,9.5,4.0],fcsCircle:[11.598,46.92,9.5,4.0],
+ softRes:[16.0,71.06,19,4.16],firmRes:[38.3,71.06,19,4.16],solidRes:[60.9,71.06,19,4.16],
+ efc:[74.1,82.8,11,6.0]
+};
+let tipTimer=0,tipStart=null,tipSuppressClick=false;
+function hideTip(){clearTimeout(tipTimer);const t=document.getElementById('cardTip');if(t)t.classList.remove('show')}
+function showTip(key,val,anchor){
+ const t=CARD_TIPS[key];if(!t)return;
+ let tip=document.getElementById('cardTip');
+ if(!tip){tip=document.createElement('div');tip.id='cardTip';$('imageViewer').append(tip)}
+ tip.innerHTML='';
+ const head=document.createElement('div');head.className='tip-head';
+ const b=document.createElement('b');b.textContent=t.title+':';
+ const v=document.createElement('span');v.textContent=' '+(val||'\u2014');
+ head.append(b,v);
+ const sep=document.createElement('div');sep.className='tip-sep';
+ const d=document.createElement('div');d.className='tip-desc';d.textContent=t.desc;
+ tip.append(head,sep,d);
+ tip.style.visibility='hidden';tip.classList.add('show');
+ const r=anchor.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight,m=8;
+ let x=r.left+r.width/2-tw/2;x=Math.max(m,Math.min(x,window.innerWidth-tw-m));
+ let y=r.top-th-10;if(y<m)y=Math.min(r.bottom+10,window.innerHeight-th-m);y=Math.max(m,y);
+ tip.style.left=x+'px';tip.style.top=y+'px';tip.style.visibility='';
+}
+function addTipRegions(wrap,card){
+ const f=card.fields||{};
+ Object.entries(TIP_GEO).forEach(([key,g])=>{
+  const r=document.createElement('div');r.className='tip-region';r.dataset.tip=key;
+  r.style.left=g[0]+'%';r.style.top=g[1]+'%';r.style.width=g[2]+'%';r.style.height=g[3]+'%';
+  const val=()=>String((key==='firmRes'?(f.firmRes||f.res):f[key])||'').trim();
+  r.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='mouse'&&e.button!==0)return;
+   clearTimeout(tipTimer);tipStart={x:e.clientX,y:e.clientY};
+   tipTimer=setTimeout(()=>{tipSuppressClick=true;showTip(key,val(),r)},500);
+  });
+  r.addEventListener('pointermove',e=>{if(tipStart&&Math.hypot(e.clientX-tipStart.x,e.clientY-tipStart.y)>10)clearTimeout(tipTimer)});
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>r.addEventListener(n,()=>clearTimeout(tipTimer)));
+  r.addEventListener('contextmenu',e=>e.preventDefault());
+  wrap.append(r);
+ });
+}
+(function(){
+ const v=$('imageViewer');
+ /* every new touch starts a fresh gesture */
+ v.addEventListener('pointerdown',()=>{tipSuppressClick=false},true);
+ /* capture phase: runs before the viewer's own "tap anywhere to close" handler */
+ v.addEventListener('click',e=>{
+  if(tipSuppressClick){tipSuppressClick=false;e.stopPropagation();e.preventDefault();return}
+  const tip=document.getElementById('cardTip');
+  if(tip&&tip.contains(e.target)){e.stopPropagation();return}
+  if(tip&&tip.classList.contains('show')){hideTip();e.stopPropagation();e.preventDefault()}
+ },true);
+})();
+window.addEventListener('resize',hideTip);
 window.addEventListener('resize',()=>{if($('imageViewer').classList.contains('open'))fitViewerCard()});
 function activeIds(id=selectedDeck){return state.active[id]||[]}
 function render(){
