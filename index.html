@@ -504,6 +504,39 @@ main{padding-top:18px}
 }
 
 
+/* Active cards in portrait (phone or tablet): horizontal scroll strip, and each Active card is
+   at least as big as a deck card. --deck-card-w is measured from the deck grid by JS
+   (syncActiveCardWidth); the fallback only applies before the script has run. */
+@media (orientation: portrait) {
+  .active-slots {
+    display: flex !important;
+    flex-wrap: nowrap;
+    gap: 10px;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    max-width: 100%;
+    padding: 0 0 8px !important;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    align-items: start;
+  }
+  .active-slot {
+    box-sizing: border-box;
+    flex: 0 0 var(--deck-card-w, min(42vw, 190px)) !important;
+    width: var(--deck-card-w, min(42vw, 190px)) !important;
+    min-width: var(--deck-card-w, min(42vw, 190px)) !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    scroll-snap-align: start;
+  }
+  .active-slot .active-mini {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 2 / 3;
+  }
+}
+
+
 /* Black Chrome startup screen */
 #startupSplash{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px;background:radial-gradient(ellipse at 50% 42%,#22252A 0%,#111316 42%,#090A0C 78%);opacity:1;visibility:visible;transition:opacity .48s ease,visibility .48s ease}
 #startupSplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
@@ -1060,8 +1093,24 @@ function render(){
  const list=$('deckList');list.innerHTML='';
  state.decks.forEach(d=>{const row=document.createElement('div');row.className='deck-item';const b=document.createElement('button');b.textContent=d.name;b.className=d.id===selectedDeck?'selected':'';b.onclick=()=>{selectedDeck=d.id;render()};const n=document.createElement('span');n.className='deck-count';n.textContent=availableDeckCards(d.id).length;b.append(b?document.createTextNode(''):document.createTextNode(''));row.append(b,n);list.append(row)});
  const deck=state.decks.find(d=>d.id===selectedDeck);$('deckTitle').textContent=deck?deck.name:'No deck selected';$('deckMeta').textContent=availableDeckCards(selectedDeck).length+' cards in deck · '+activeIds().length+' active';
- $('activeCount').textContent=activeIds().length+' / 5 in play';renderActive();renderCards();
+ $('activeCount').textContent=activeIds().length+' / 5 in play';renderActive();renderCards();syncActiveCardWidth();
 }
+/* Portrait: make each Active card at least as wide as a deck card.
+   Measures a real deck tile; if the deck area has none (empty deck), computes the same
+   width the deck grid would use (auto-fill, min 185px, gap 15px; 2 columns at <=430px). */
+function syncActiveCardWidth(){
+ const root=document.documentElement;
+ if(!window.matchMedia('(orientation: portrait)').matches){root.style.removeProperty('--deck-card-w');return}
+ let w=0;const tile=document.querySelector('#cardsArea .card-tile');
+ if(tile)w=tile.getBoundingClientRect().width;
+ if(!w){const area=$('cardsArea'),W=area?area.clientWidth:0;
+  if(W){const gap=15,n=window.innerWidth<=430?2:Math.max(1,Math.floor((W+gap)/(185+gap)));w=(W-(n-1)*gap)/n}}
+ if(w>0)root.style.setProperty('--deck-card-w',Math.ceil(w)+'px');else root.style.removeProperty('--deck-card-w');
+}
+window.addEventListener('resize',syncActiveCardWidth);
+window.addEventListener('orientationchange',()=>setTimeout(syncActiveCardWidth,150));
+window.addEventListener('load',syncActiveCardWidth);
+if(window.ResizeObserver){const _a=document.getElementById('cardsArea');if(_a)new ResizeObserver(syncActiveCardWidth).observe(_a)}
 function syncAspect(container,im){
  const apply=()=>{if(im.naturalWidth&&im.naturalHeight)container.style.aspectRatio=im.naturalWidth+' / '+im.naturalHeight};
  if(im.complete)apply(); else im.addEventListener('load',apply,{once:true});
