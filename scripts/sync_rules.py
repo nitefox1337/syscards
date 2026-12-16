@@ -30,6 +30,22 @@ CHAPTERS = [
 ALLOWED_INLINE = {"strong", "b", "em", "i", "u", "sup", "sub", "br"}
 
 
+BOLD, ITALIC, UNDERLINE = set(), set(), set()
+
+
+def build_style_map(soup) -> None:
+    """Learn which Google-generated CSS classes mean bold / italic / underline."""
+    css = "\n".join(st.get_text() for st in soup.find_all("style"))
+    for m in re.finditer(r"\.([\w-]+)\s*\{([^}]*)\}", css):
+        cls, body = m.group(1), m.group(2).replace(" ", "").lower()
+        if re.search(r"font-weight:(bold|[6-9]00)", body):
+            BOLD.add(cls)
+        if "font-style:italic" in body:
+            ITALIC.add(cls)
+        if "text-decoration:underline" in body and "none" not in body:
+            UNDERLINE.add(cls)
+
+
 def clean_inline(node) -> str:
     if isinstance(node, NavigableString):
         return escape(str(node))
@@ -40,8 +56,15 @@ def clean_inline(node) -> str:
     if name in ALLOWED_INLINE:
         tag = {"b": "strong", "i": "em"}.get(name, name)
         return f"<{tag}>{inner}</{tag}>" if tag != "br" else "<br>"
-    if name == "a":
-        return inner
+    if name == "span":
+        classes = set(node.get("class", []))
+        style = (node.get("style") or "").replace(" ", "").lower()
+        if classes & UNDERLINE or "text-decoration:underline" in style:
+            inner = f"<u>{inner}</u>"
+        if classes & ITALIC or "font-style:italic" in style:
+            inner = f"<em>{inner}</em>"
+        if classes & BOLD or re.search(r"font-weight:(bold|[6-9]00)", style):
+            inner = f"<strong>{inner}</strong>"
     return inner
 
 
@@ -91,6 +114,7 @@ def fetch_published_document() -> bytes:
 def main() -> None:
     raw = fetch_published_document()
     soup = BeautifulSoup(raw, "html.parser")
+    build_style_map(soup)
 
     root = soup.find(id="contents") or soup.find("div", class_=re.compile(r"doc-content")) or soup.body or soup
     blocks = root.find_all(["h1", "h2", "h3", "h4", "h5", "h6", "p", "li"])
@@ -110,10 +134,13 @@ def main() -> None:
             continue
         if current is None:
             continue
+        inner = "".join(clean_inline(child) for child in block.children)
         if block.name == "li":
-            rendered = "<p>• " + "".join(clean_inline(child) for child in block.children) + "</p>"
+            rendered = f"<p>• {inner}</p>"
+        elif block.name in {"h2", "h3", "h4", "h5", "h6"}:
+            rendered = f"<h3>{inner}</h3>"
         else:
-            rendered = "<p>" + "".join(clean_inline(child) for child in block.children) + "</p>"
+            rendered = f"<p>{inner}</p>"
         chapters[current]["html"] += rendered + "\n"
 
     if len(found) != 8:
