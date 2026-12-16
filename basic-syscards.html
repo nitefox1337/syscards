@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090A0C">
+<title>Basic SysCards</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#edf0f4;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(ellipse at 50% -18%,#343941 0,#171a1f 28%,#0b0c0f 66%,#070809 100%)}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{margin:0 0 16px;font-size:1.4rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 20px;border:1px solid #c4cbd4;border-radius:10px;background:linear-gradient(180deg,#8a929d 0%,#555d68 32%,#292e35 72%,#171a1f 100%);box-shadow:inset 0 1px #ffffff85,inset 0 -1px #0009,0 5px 16px #0009;color:#f5f6f8;font:inherit;font-weight:700;text-decoration:none;text-shadow:0 1px 2px #000b;letter-spacing:.02em}
+.btn:hover,.btn:focus-visible{border-color:#f2f4f7;background:linear-gradient(180deg,#b5bcc5 0%,#747c87 35%,#3a4049 76%,#202329 100%);outline:none}
+.btn:active{transform:translateY(1px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{display:flex;flex-direction:column;gap:12px;align-items:center;padding:14px;border:1px solid #555b64;border-radius:14px;background:#101215}
+.card img{width:100%;height:auto;border-radius:8px;display:block}
+.card .btn{width:100%}
+.name{display:flex;flex-direction:column;align-items:center;text-align:center}.name span{color:#aab2bd;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <a class="btn" href="./index.html">← Back to SysCards</a>
+  <h1 style="margin-top:20px">Basic SysCards</h1>
+  <div class="grid">
+    <div class="card"><img src="./basic-cards/crecard.png" alt="CreCard - Creature Card"><div class="name"><strong>CreCard</strong><span>Creature Card</span></div><a class="btn" href="./basic-cards/crecard.png" download="crecard.png">Download CreCard</a></div>
+    <div class="card"><img src="./basic-cards/capcard.png" alt="CapCard - Capability Card"><div class="name"><strong>CapCard</strong><span>Capability Card</span></div><a class="btn" href="./basic-cards/capcard.png" download="capcard.png">Download CapCard</a></div>
+    <div class="card"><img src="./basic-cards/tcard.png" alt="TCard - Tool Card"><div class="name"><strong>TCard</strong><span>Tool Card</span></div><a class="btn" href="./basic-cards/tcard.png" download="tcard.png">Download TCard</a></div>
+  </div>
+</main>
+</body>
+</html>
