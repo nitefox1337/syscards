@@ -1,4 +1,27 @@
 {
   "version": 1,
-  "decks": []
+  "decks": [
+    {
+      "file": "syscards.syscards.json",
+      "name": "syscards",
+      "count": 3,
+      "v": "0a5dc229",
+      "coverFields": {
+        "name": "CreCard",
+        "tag": "",
+        "info": "",
+        "pow": "",
+        "vel": "",
+        "fcs": "",
+        "powCircle": "",
+        "velCircle": "",
+        "fcsCircle": "",
+        "efc": "",
+        "softRes": "",
+        "firmRes": "",
+        "solidRes": ""
+      },
+      "thumb": "thumbs/syscards.jpg"
+    }
+  ]
 }
