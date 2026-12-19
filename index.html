@@ -582,6 +582,7 @@ main{padding-top:18px}
 </div>
 <input id="fileInput" type="file" accept="image/*" multiple>
 <input id="backupInput" type="file" accept="application/json,.json">
+<input id="deckInput" type="file" accept="application/json,.json" style="display:none">
 <section class="panel active-panel active-top" id="activePanel">
   <div class="active-head"><strong>◉ Active cards</strong><span id="activeCount">0 / 5 in play</span></div>
   <div id="activeSlots" class="active-slots"></div>
@@ -592,20 +593,20 @@ main{padding-top:18px}
     <div id="cardsArea"></div>
     <div class="panel toolbar">
       <div><h2 id="deckTitle">My Deck</h2><p id="deckMeta">0 cards</p></div>
-      <div class="toolbar-actions"><button id="addDeckCardBtn" class="primary">＋ Add cards</button><button id="sortBtn">Sort A–Z</button></div>
+      <div class="toolbar-actions"><button id="addDeckCardBtn" class="primary">＋ Add cards</button><button id="exportDeckBtn">Export deck</button><button id="sortBtn">Sort A–Z</button></div>
     </div>
   </section>
   <aside class="panel sidebar">
     <div class="section-title">Your decks</div>
     <div id="deckList" class="deck-list"></div>
     <div style="margin-top:16px;display:grid;gap:7px"><button id="renameDeckBtn" style="width:100%">Rename selected deck</button><button id="deleteDeckBtn" class="danger" style="width:100%">Delete selected deck</button></div>
-    <p class="hint">Cards are saved automatically on this device. Use Backup to create a portable file to share with another player, or Restore to load one.</p>
+    <p class="hint">Cards are saved automatically on this device. Use Export deck to share a single deck and Import deck to add one from another player. Backup and Restore cover your whole library.</p>
   </aside>
 </main>
 <header>
   <div class="brand"><div class="logo"><img src="./icons/icon-192.png?v=20261216b" alt="SysCards Manager logo" width="42" height="42" fetchpriority="high"></div><div><h1>SysCards Manager</h1><small>Deck &amp; Entity Control</small></div></div>
   <div class="actions">
-    <button id="importBtn" class="primary">＋ Import cards</button>
+    <button id="importBtn" class="primary">＋ Import deck</button>
     <button id="newDeckBtn">＋ New deck</button>
     <button id="exportBtn">Backup</button>
     <button id="importBackupBtn">Restore</button>
@@ -1320,7 +1321,7 @@ function renameDeck(){const d=state.decks.find(x=>x.id===selectedDeck);if(!d)ret
 async function importImages(files){const imgs=[...files].filter(f=>f.type.startsWith('image/'));if(!imgs.length)return;for(const file of imgs){const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});state.cards.push({id:uid(),deckId:selectedDeck,image:data,originalName:file.name,fields:{name:file.name.replace(/\.[^.]+$/,'')}})}save();render();toast(imgs.length+' card image(s) imported')}
 function backup(){const blob=new Blob([JSON.stringify(state)],{type:'application/json'});const a=document.createElement('a');const stamp=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);a.href=URL.createObjectURL(blob);a.download='syscards-manager-backup-'+stamp+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast('Backup file created')}
 function restore(file){const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.decks)||!Array.isArray(d.cards))throw 0;if(!confirm('Restore this backup? It will replace the decks and cards currently on this device.'))return;state={decks:d.decks,cards:d.cards,active:d.active&&typeof d.active==='object'?d.active:{}};selectedDeck=state.decks[0]?.id||null;await save();render();toast('Backup restored successfully')}catch(e){toast('That backup file is not valid or could not be saved')}};r.readAsText(file)}
-$('importBtn').onclick=$('addDeckCardBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{importImages(e.target.files);e.target.value=''};
+$('addDeckCardBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{importImages(e.target.files);e.target.value=''};
 $('newDeckBtn').onclick=newDeck;$('renameDeckBtn').onclick=renameDeck;$('deleteDeckBtn').onclick=deleteDeck;$('sortBtn').onclick=()=>{state.cards.sort((a,b)=>(a.fields.name||a.originalName||'').localeCompare(b.fields.name||b.originalName||''));save();render()};
 
 // PWA installation: native install prompt where available; helpful instructions otherwise.
@@ -1375,6 +1376,10 @@ const fullscreenBtn=$('fullscreenBtn');
 function syncFullscreenButton(){if(isStandaloneApp()){fullscreenBtn.style.display='none';return;}const active=!!(document.fullscreenElement||document.webkitFullscreenElement);fullscreenBtn.textContent=active?'⤢':'⛶';fullscreenBtn.setAttribute('aria-pressed',String(active));fullscreenBtn.title=active?'Exit fullscreen mode':'Enter fullscreen mode';fullscreenBtn.setAttribute('aria-label',fullscreenBtn.title);}
 async function toggleFullscreen(){try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}else{const target=document.documentElement;if(target.requestFullscreen)await target.requestFullscreen();else if(target.webkitRequestFullscreen)target.webkitRequestFullscreen();else{toast('Fullscreen is not supported by this browser.');return;}}}catch(error){console.warn('Fullscreen unavailable:',error);toast('The browser could not enter fullscreen.');}syncFullscreenButton();}
 fullscreenBtn.addEventListener('click',toggleFullscreen);document.addEventListener('fullscreenchange',syncFullscreenButton);document.addEventListener('webkitfullscreenchange',syncFullscreenButton);
+
+function exportDeck(){const d=state.decks.find(x=>x.id===selectedDeck);if(!d){toast('No deck selected');return}const cards=state.cards.filter(c=>c.deckId===d.id);if(!cards.length){toast('This deck is empty');return}const payload={format:'syscards-deck',version:1,deck:{name:d.name},cards:cards.map(c=>{const o={...c};delete o.deckId;return o})};const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});const a=document.createElement('a');const safe=d.name.replace(/[^\w\-]+/g,'_').replace(/^_+|_+$/g,'')||'deck';a.href=URL.createObjectURL(blob);a.download=safe+'.syscards.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast('Deck "'+d.name+'" exported')}
+function importDeck(file){const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(d.format!=='syscards-deck'||!d.deck||!Array.isArray(d.cards)){toast(Array.isArray(d.decks)?'That is a full backup. Use Restore for it.':'That is not a SysCards deck file');return}let name=String(d.deck.name||'Imported deck').trim()||'Imported deck';const taken=new Set(state.decks.map(x=>x.name));if(taken.has(name)){let n=2;while(taken.has(name+' ('+n+')'))n++;name=name+' ('+n+')'}const deck={id:uid(),name};const cards=d.cards.filter(c=>c&&typeof c.image==='string').map(c=>({...c,id:uid(),deckId:deck.id}));if(!cards.length)throw 0;state.decks.push(deck);state.cards.push(...cards);selectedDeck=deck.id;await save();render();toast('Deck "'+name+'" imported ('+cards.length+' cards)')}catch(e){toast('That deck file is not valid or could not be saved')}};r.readAsText(file)}
+$('exportDeckBtn').onclick=exportDeck;$('importBtn').onclick=()=>$('deckInput').click();$('deckInput').onchange=e=>{if(e.target.files[0])importDeck(e.target.files[0]);e.target.value=''};
 $('exportBtn').onclick=backup;$('importBackupBtn').onclick=()=>$('backupInput').click();$('backupInput').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value=''};
 $('closeEditor').onclick=$('cancelEditor').onclick=closeEditor;$('imageViewer').addEventListener('click',closeViewer);document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeEditor()}});$('saveCardBtn').onclick=saveEditor;$('deleteCardBtn').onclick=deleteCard;$('editorModal').addEventListener('click',e=>{if(e.target===$('editorModal'))closeEditor()});
 // Automatically keep the display awake while SysCards is visible.
