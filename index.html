@@ -593,21 +593,19 @@ main{padding-top:18px}
     <div id="cardsArea"></div>
     <div class="panel toolbar">
       <div><h2 id="deckTitle">My Deck</h2><p id="deckMeta">0 cards</p></div>
-      <div class="toolbar-actions"><button id="addDeckCardBtn" class="primary">＋ Add cards</button><button id="exportDeckBtn">Export deck</button><button id="sortBtn">Sort A–Z</button></div>
+      <div class="toolbar-actions"><button id="addDeckCardBtn" class="primary">＋ Add cards</button><button id="exportDeckBtn">Export deck</button><button id="renameDeckBtn">Rename deck</button><button id="deleteDeckBtn" class="danger">Delete deck</button></div>
     </div>
   </section>
   <aside class="panel sidebar">
     <div class="section-title">Your decks</div>
     <div id="deckList" class="deck-list"></div>
-    <div style="margin-top:16px;display:grid;gap:7px"><button id="renameDeckBtn" style="width:100%">Rename selected deck</button><button id="deleteDeckBtn" class="danger" style="width:100%">Delete selected deck</button></div>
-    <p class="hint">Cards are saved automatically on this device. Use Export deck to share a single deck and Import deck to add one from another player. Backup and Restore cover your whole library.</p>
+    <div style="margin-top:16px;display:grid;gap:7px"><button id="newDeckBtn" class="primary" style="width:100%">＋ New deck</button><button id="importBtn" style="width:100%">＋ Import deck</button></div>
+    <p class="hint">Cards are saved automatically on this device. Use Export deck to share the open deck and Import deck to add one from another player. Backup and Restore (top) cover your whole library.</p>
   </aside>
 </main>
 <header>
   <div class="brand"><div class="logo"><img src="./icons/icon-192.png?v=20261216b" alt="SysCards Manager logo" width="42" height="42" fetchpriority="high"></div><div><h1>SysCards Manager</h1><small>Deck &amp; Entity Control</small></div></div>
   <div class="actions">
-    <button id="importBtn" class="primary">＋ Import deck</button>
-    <button id="newDeckBtn">＋ New deck</button>
     <button id="exportBtn">Backup</button>
     <button id="importBackupBtn">Restore</button>
     <span id="saveStatus" class="save-status" role="status">Starting storage…</span>
@@ -1322,7 +1320,7 @@ async function importImages(files){const imgs=[...files].filter(f=>f.type.starts
 function backup(){const blob=new Blob([JSON.stringify(state)],{type:'application/json'});const a=document.createElement('a');const stamp=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);a.href=URL.createObjectURL(blob);a.download='syscards-manager-backup-'+stamp+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast('Backup file created')}
 function restore(file){const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.decks)||!Array.isArray(d.cards))throw 0;if(!confirm('Restore this backup? It will replace the decks and cards currently on this device.'))return;state={decks:d.decks,cards:d.cards,active:d.active&&typeof d.active==='object'?d.active:{}};selectedDeck=state.decks[0]?.id||null;await save();render();toast('Backup restored successfully')}catch(e){toast('That backup file is not valid or could not be saved')}};r.readAsText(file)}
 $('addDeckCardBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{importImages(e.target.files);e.target.value=''};
-$('newDeckBtn').onclick=newDeck;$('renameDeckBtn').onclick=renameDeck;$('deleteDeckBtn').onclick=deleteDeck;$('sortBtn').onclick=()=>{state.cards.sort((a,b)=>(a.fields.name||a.originalName||'').localeCompare(b.fields.name||b.originalName||''));save();render()};
+$('newDeckBtn').onclick=newDeck;$('renameDeckBtn').onclick=renameDeck;$('deleteDeckBtn').onclick=deleteDeck;
 
 // PWA installation: native install prompt where available; helpful instructions otherwise.
 let deferredInstallPrompt = null;
