@@ -1,15 +1,4 @@
 {
   "version": 1,
-  "decks": [
-    {
-      "file": "syscards.syscards.json",
-      "name": "SysCards",
-      "count": 3,
-      "v": "ba6b88cc",
-      "coverFields": {
-        "name": "1000079794"
-      },
-      "thumb": "thumbs/syscards.jpg"
-    }
-  ]
+  "decks": []
 }
