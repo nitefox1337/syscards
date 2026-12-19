@@ -599,7 +599,7 @@ main{padding-top:18px}
   <aside class="panel sidebar">
     <div class="section-title">Your decks</div>
     <div id="deckList" class="deck-list"></div>
-    <div style="margin-top:16px;display:grid;gap:7px"><button id="newDeckBtn" class="primary" style="width:100%">＋ New deck</button><button id="importBtn" style="width:100%">＋ Import deck</button></div>
+    <div style="margin-top:16px;display:grid;gap:7px"><button id="newDeckBtn" class="primary" style="width:100%">＋ New deck</button><button id="importBtn" style="width:100%">＋ Import deck</button><button id="libraryBtn" style="width:100%">Browse library</button></div>
     <p class="hint">Cards are saved automatically on this device. Use Export deck to share the open deck and Import deck to add one from another player. Backup and Restore (top) cover your whole library.</p>
   </aside>
 </main>
@@ -657,6 +657,20 @@ main{padding-top:18px}
    </div>
   </div>
   <div class="modal-foot"><button id="deleteCardBtn" class="danger">Delete card</button><div class="right"><button id="cancelEditor">Cancel</button><button id="saveCardBtn" class="primary">Save changes</button></div></div>
+ </div>
+</div>
+<style id="library-style">
+#libraryModal .modal{min-height:50vh}
+#libraryModal .modal-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lib-msg{padding:34px 12px;text-align:center;color:var(--muted)}
+.lib-msg button{margin-top:12px}
+.lib-ph{aspect-ratio:5/7;display:grid;place-items:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px;font-size:13px}
+</style>
+<div class="modal-backdrop" id="libraryModal">
+ <div class="modal">
+  <div class="modal-head"><h3 id="libraryTitle">Deck library</h3><button id="closeLibrary">✕</button></div>
+  <div class="modal-body" id="libraryBody"></div>
+  <div class="modal-foot" id="libraryFoot" style="display:none"><button id="libraryBack">← Back</button><button id="libraryImport" class="primary">＋ Import this deck</button></div>
  </div>
 </div>
 <div class="modal-backdrop image-viewer" id="imageViewer" aria-label="Original card image viewer">
@@ -1037,6 +1051,7 @@ a.rules-button:active { transform: translateY(1px); }
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
+const MAX_DECK_CARDS=10;
 const DBKEY='syscards-manager-v1', IDB_NAME='syscards-manager-db', IDB_STORE='appState';
 let state={decks:[],cards:[],active:{}}, selectedDeck=null, editingId=null, draggedId=null, dbPromise=null, saveQueue=Promise.resolve();
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
@@ -1189,7 +1204,8 @@ function activeIds(id=selectedDeck){return state.active[id]||[]}
 function render(){
  const list=$('deckList');list.innerHTML='';
  state.decks.forEach(d=>{const row=document.createElement('div');row.className='deck-item';const b=document.createElement('button');b.textContent=d.name;b.className=d.id===selectedDeck?'selected':'';b.onclick=()=>{selectedDeck=d.id;render()};const n=document.createElement('span');n.className='deck-count';n.textContent=availableDeckCards(d.id).length;b.append(b?document.createTextNode(''):document.createTextNode(''));row.append(b,n);list.append(row)});
- const deck=state.decks.find(d=>d.id===selectedDeck);$('deckTitle').textContent=deck?deck.name:'No deck selected';$('deckMeta').textContent=availableDeckCards(selectedDeck).length+' cards in deck · '+activeIds().length+' active';
+ const deck=state.decks.find(d=>d.id===selectedDeck);$('deckTitle').textContent=deck?deck.name:'No deck selected';$('deckMeta').textContent=availableDeckCards(selectedDeck).length+' cards in deck · '+activeIds().length+' active · '+deckCards(selectedDeck).length+' / '+MAX_DECK_CARDS+' total';
+ {const full=deckCards(selectedDeck).length>=MAX_DECK_CARDS;$('addDeckCardBtn').disabled=full;$('addDeckCardBtn').title=full?'Deck is full ('+MAX_DECK_CARDS+' cards maximum)':''}
  $('activeCount').textContent=activeIds().length+' / 5 in play';renderActive();renderCards();syncActiveCardWidth();
 }
 /* Portrait: make each Active card at least as wide as a deck card.
@@ -1289,6 +1305,7 @@ function closeEditor(){$('editorModal').classList.remove('open');editingId=null}
 function saveEditor(){
  const c=state.cards.find(x=>x.id===editingId);if(!c)return;
  const oldDeck=c.deckId,newDeck=$('editDeck').value;
+ if(newDeck!==oldDeck&&deckCards(newDeck).length>=MAX_DECK_CARDS){toast('That deck is full ('+MAX_DECK_CARDS+' cards maximum)');return}
  c.fields={name:$('editName').value.trim(),tag:$('editTag').value.trim(),info:$('editInfo').value.trim(),
  pow:$('editPow').value.trim(),vel:$('editVel').value.trim(),fcs:$('editFcs').value.trim(),powCircle:$('editPowCircle').value.trim(),velCircle:$('editVelCircle').value.trim(),fcsCircle:$('editFcsCircle').value.trim(),efc:$('editEfc').value.trim(),
  softRes:$('editSoftRes').value.trim(),firmRes:$('editFirmRes').value.trim(),solidRes:$('editSolidRes').value.trim()};
@@ -1316,7 +1333,7 @@ function deleteDeck(){
 }
 function newDeck(){const name=prompt('Name your new deck:','New deck');if(!name||!name.trim())return;const d={id:uid(),name:name.trim()};state.decks.push(d);selectedDeck=d.id;save();render()}
 function renameDeck(){const d=state.decks.find(x=>x.id===selectedDeck);if(!d)return;const n=prompt('New deck name:',d.name);if(n&&n.trim()){d.name=n.trim();save();render()}}
-async function importImages(files){const imgs=[...files].filter(f=>f.type.startsWith('image/'));if(!imgs.length)return;for(const file of imgs){const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});state.cards.push({id:uid(),deckId:selectedDeck,image:data,originalName:file.name,fields:{name:file.name.replace(/\.[^.]+$/,'')}})}save();render();toast(imgs.length+' card image(s) imported')}
+async function importImages(files){const imgs=[...files].filter(f=>f.type.startsWith('image/'));if(!imgs.length)return;const room=MAX_DECK_CARDS-deckCards(selectedDeck).length;if(room<=0){toast('This deck is full ('+MAX_DECK_CARDS+' cards maximum)');return}const use=imgs.slice(0,room);for(const file of use){const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});state.cards.push({id:uid(),deckId:selectedDeck,image:data,originalName:file.name,fields:{name:file.name.replace(/\.[^.]+$/,'')}})}save();render();toast(use.length+' card image(s) added'+(imgs.length>use.length?' · '+(imgs.length-use.length)+' skipped ('+MAX_DECK_CARDS+'-card limit)':''))}
 function backup(){const blob=new Blob([JSON.stringify(state)],{type:'application/json'});const a=document.createElement('a');const stamp=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);a.href=URL.createObjectURL(blob);a.download='syscards-manager-backup-'+stamp+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast('Backup file created')}
 function restore(file){const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.decks)||!Array.isArray(d.cards))throw 0;if(!confirm('Restore this backup? It will replace the decks and cards currently on this device.'))return;state={decks:d.decks,cards:d.cards,active:d.active&&typeof d.active==='object'?d.active:{}};selectedDeck=state.decks[0]?.id||null;await save();render();toast('Backup restored successfully')}catch(e){toast('That backup file is not valid or could not be saved')}};r.readAsText(file)}
 $('addDeckCardBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{importImages(e.target.files);e.target.value=''};
@@ -1376,8 +1393,51 @@ async function toggleFullscreen(){try{if(document.fullscreenElement||document.we
 fullscreenBtn.addEventListener('click',toggleFullscreen);document.addEventListener('fullscreenchange',syncFullscreenButton);document.addEventListener('webkitfullscreenchange',syncFullscreenButton);
 
 function exportDeck(){const d=state.decks.find(x=>x.id===selectedDeck);if(!d){toast('No deck selected');return}const cards=state.cards.filter(c=>c.deckId===d.id);if(!cards.length){toast('This deck is empty');return}const payload={format:'syscards-deck',version:1,deck:{name:d.name},cards:cards.map(c=>{const o={...c};delete o.deckId;return o})};const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});const a=document.createElement('a');const safe=d.name.replace(/[^\w\-]+/g,'_').replace(/^_+|_+$/g,'')||'deck';a.href=URL.createObjectURL(blob);a.download=safe+'.syscards.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast('Deck "'+d.name+'" exported')}
-function importDeck(file){const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(d.format!=='syscards-deck'||!d.deck||!Array.isArray(d.cards)){toast(Array.isArray(d.decks)?'That is a full backup. Use Restore for it.':'That is not a SysCards deck file');return}let name=String(d.deck.name||'Imported deck').trim()||'Imported deck';const taken=new Set(state.decks.map(x=>x.name));if(taken.has(name)){let n=2;while(taken.has(name+' ('+n+')'))n++;name=name+' ('+n+')'}const deck={id:uid(),name};const cards=d.cards.filter(c=>c&&typeof c.image==='string').map(c=>({...c,id:uid(),deckId:deck.id}));if(!cards.length)throw 0;state.decks.push(deck);state.cards.push(...cards);selectedDeck=deck.id;await save();render();toast('Deck "'+name+'" imported ('+cards.length+' cards)')}catch(e){toast('That deck file is not valid or could not be saved')}};r.readAsText(file)}
+async function addDeckFromData(d){try{if(!d||d.format!=='syscards-deck'||!d.deck||!Array.isArray(d.cards)){toast(d&&Array.isArray(d.decks)?'That is a full backup. Use Restore for it.':'That is not a SysCards deck file');return false}let name=String(d.deck.name||'Imported deck').trim()||'Imported deck';const taken=new Set(state.decks.map(x=>x.name));if(taken.has(name)){let n=2;while(taken.has(name+' ('+n+')'))n++;name=name+' ('+n+')'}const deck={id:uid(),name};const cards=d.cards.filter(c=>c&&typeof c.image==='string').map(c=>({...c,id:uid(),deckId:deck.id}));if(!cards.length)throw 0;if(cards.length>MAX_DECK_CARDS){toast('Decks are limited to '+MAX_DECK_CARDS+' cards. This one has '+cards.length+'.');return false}state.decks.push(deck);state.cards.push(...cards);selectedDeck=deck.id;await save();render();toast('Deck "'+name+'" imported ('+cards.length+' cards)');return true}catch(e){toast('That deck file is not valid or could not be saved');return false}}
+function importDeck(file){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(e){toast('That deck file is not valid or could not be saved');return}addDeckFromData(d)};r.readAsText(file)}
 $('exportDeckBtn').onclick=exportDeck;$('importBtn').onclick=()=>$('deckInput').click();$('deckInput').onchange=e=>{if(e.target.files[0])importDeck(e.target.files[0]);e.target.value=''};
+
+/* ===== Online deck library (read-only, files live in /library on the site) ===== */
+let libDeck=null;
+async function libFetch(path){const r=await fetch(path+(path.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function libUrl(rel){return './library/'+String(rel).split('/').map(encodeURIComponent).join('/')}
+function libMsg(html){const b=$('libraryBody');b.innerHTML='<div class="lib-msg">'+html+'</div>';return b}
+function openLibrary(){$('libraryModal').classList.add('open');showLibraryList()}
+function closeLibrary(){$('libraryModal').classList.remove('open');libDeck=null}
+async function showLibraryList(){
+ libDeck=null;$('libraryTitle').textContent='Deck library';$('libraryFoot').style.display='none';libMsg('Loading library…');
+ try{
+  const idx=await libFetch('./library/index.json');const decks=Array.isArray(idx.decks)?idx.decks:[];
+  if(!decks.length){libMsg('<b>The library is empty</b><br>No decks have been published yet.');return}
+  const body=$('libraryBody');body.innerHTML='';const grid=document.createElement('div');grid.className='cards-grid';
+  decks.forEach(d=>{
+   const tile=document.createElement('article');tile.className='card-tile';tile.addEventListener('click',()=>openLibraryDeck(d));
+   if(d.thumb){const mini=document.createElement('div');mini.className='mini-preview';const im=document.createElement('img');im.alt=d.name||'Deck';im.loading='lazy';im.src=libUrl(d.thumb)+(d.v?'?v='+encodeURIComponent(d.v):'');syncAspect(mini,im);mini.append(im);addCardOverlays(mini,{fields:d.coverFields||{}});tile.append(mini)}
+   else{const ph=document.createElement('div');ph.className='lib-ph';ph.textContent='No cover';tile.append(ph)}
+   const nm=document.createElement('div');nm.className='card-name';nm.textContent=d.name||'Untitled deck';tile.append(nm);
+   const sub=document.createElement('div');sub.className='card-sub';sub.textContent=(d.count||0)+' cards';tile.append(sub);
+   grid.append(tile)});
+  body.append(grid);
+ }catch(e){const b=libMsg('Could not load the library.<br>Check your connection and try again.<br>');const btn=document.createElement('button');btn.textContent='Retry';btn.onclick=showLibraryList;b.firstChild.append(btn)}
+}
+async function openLibraryDeck(d){
+ $('libraryTitle').textContent=d.name||'Deck';$('libraryFoot').style.display='none';libMsg('Loading deck…');
+ try{
+  const data=await libFetch(libUrl(d.file));
+  if(!data||data.format!=='syscards-deck'||!Array.isArray(data.cards))throw new Error('bad deck');
+  libDeck=data;const cards=data.cards.filter(c=>c&&typeof c.image==='string');
+  const body=$('libraryBody');body.innerHTML='';const grid=document.createElement('div');grid.className='cards-grid';
+  cards.forEach(c=>{
+   const tile=document.createElement('article');tile.className='card-tile';tile.addEventListener('click',()=>showOriginal(c));
+   const mini=document.createElement('div');mini.className='mini-preview';const im=document.createElement('img');im.src=c.image;im.alt=c.fields?.name||'Card';im.loading='lazy';syncAspect(mini,im);mini.append(im);addCardOverlays(mini,c);tile.append(mini);
+   const nm=document.createElement('div');nm.className='card-name';nm.textContent=c.fields?.name||c.originalName||'Untitled card';tile.append(nm);
+   grid.append(tile)});
+  body.append(grid);$('libraryFoot').style.display='flex';
+ }catch(e){const b=libMsg('Could not load this deck.<br>');const btn=document.createElement('button');btn.textContent='Back to library';btn.onclick=showLibraryList;b.firstChild.append(btn)}
+}
+$('libraryBtn').onclick=openLibrary;$('closeLibrary').onclick=closeLibrary;$('libraryBack').onclick=showLibraryList;
+$('libraryImport').onclick=async()=>{if(libDeck&&await addDeckFromData(libDeck))closeLibrary()};
+$('libraryModal').addEventListener('click',e=>{if(e.target===$('libraryModal'))closeLibrary()});
 $('exportBtn').onclick=backup;$('importBackupBtn').onclick=()=>$('backupInput').click();$('backupInput').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value=''};
 $('closeEditor').onclick=$('cancelEditor').onclick=closeEditor;$('imageViewer').addEventListener('click',closeViewer);document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeEditor()}});$('saveCardBtn').onclick=saveEditor;$('deleteCardBtn').onclick=deleteCard;$('editorModal').addEventListener('click',e=>{if(e.target===$('editorModal'))closeEditor()});
 // Automatically keep the display awake while SysCards is visible.
