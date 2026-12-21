@@ -537,6 +537,18 @@ main{padding-top:18px}
 }
 
 
+/* Text color slider in zoom mode: black to white, then the rainbow */
+body:has(#imageViewer.open) #installAppBtn{display:none !important}
+.color-bar{display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#14171c;border-top:1px solid #343a45;color:#f1f2f4;cursor:default}
+.color-bar[hidden]{display:none}
+.color-bar label{font-size:13px;white-space:nowrap}
+#colorSlider{flex:1;min-width:0;height:32px;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
+#colorSlider::-webkit-slider-runnable-track{height:14px;border-radius:7px;border:1px solid #858d98;background:linear-gradient(90deg,#000 0%,#fff 21.7%,#f00 22%,#ff0 35%,#0f0 48%,#0ff 61%,#00f 74%,#f0f 87%,#f00 100%)}
+#colorSlider::-moz-range-track{height:14px;border-radius:7px;border:1px solid #858d98;background:linear-gradient(90deg,#000 0%,#fff 21.7%,#f00 22%,#ff0 35%,#0f0 48%,#0ff 61%,#00f 74%,#f0f 87%,#f00 100%)}
+#colorSlider::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-7px;border-radius:50%;border:3px solid #fff;background:var(--thumb,#0d0e10);box-shadow:0 0 0 1px #000}
+#colorSlider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;border:3px solid #fff;background:var(--thumb,#0d0e10);box-shadow:0 0 0 1px #000}
+
+
 /* Long-press tooltips on the zoomed card */
 .viewer-card .tip-region{
   position:absolute;transform:translate(-50%,-50%);z-index:3;min-height:24px;
@@ -674,7 +686,9 @@ main{padding-top:18px}
  </div>
 </div>
 <div class="modal-backdrop image-viewer" id="imageViewer" aria-label="Original card image viewer">
- <div class="viewer-shell"><div class="viewer-head"><span id="viewerTitle">Card preview · tap anywhere to close</span></div><div class="viewer-scroll" id="viewerScroll"><div class="viewer-card" id="viewerCard"></div></div></div>
+ <div class="viewer-shell"><div class="viewer-head"><span id="viewerTitle">Card preview · tap anywhere to close</span></div><div class="viewer-scroll" id="viewerScroll"><div class="viewer-card" id="viewerCard"></div></div>
+  <div class="color-bar" id="colorBar" hidden><label for="colorSlider">Text color</label><input type="range" id="colorSlider" min="0" max="460" step="1"><button type="button" id="colorReset">Reset</button></div>
+ </div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="rules-footer">
@@ -961,7 +975,7 @@ a.rules-button:active { transform: translateY(1px); }
 .mini-preview .overlay-field,
 .active-mini .overlay-field,
 .viewer-card .overlay-field {
-  color:#0d0e10 !important;text-shadow:0 1px 0 #ffffff55;
+  color:var(--card-text,#0d0e10) !important;text-shadow:var(--card-halo,0 1px 0 #ffffff55) !important;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .preview .overlay-field.name,
@@ -1111,12 +1125,38 @@ function fitViewerCard(){
  wrap.style.width=width+'px';wrap.style.height=height+'px';
  im.style.width='100%';im.style.height='100%';im.style.maxWidth='100%';im.style.maxHeight='100%';
 }
+/* Per-card text color. card.colorPos: 0-100 = black to white, 101-460 = hue. Unset = default. */
+function cardColor(pos){
+ let r,g,b;
+ if(pos<=100){r=g=b=Math.round(pos*2.55)}
+ else{const h=pos-100,f=n=>{const k=(n+h/30)%12;return Math.round(255*(.55-.45*Math.max(-1,Math.min(k-3,9-k,1))))};r=f(0);g=f(8);b=f(4)}
+ return{css:'rgb('+r+','+g+','+b+')',light:(.299*r+.587*g+.114*b)>110};
+}
+function applyCardColor(el,card){
+ if(!Number.isFinite(card.colorPos)){el.style.removeProperty('--card-text');el.style.removeProperty('--card-halo');return}
+ const c=cardColor(card.colorPos),h=c.light?'#000':'#fff';
+ el.style.setProperty('--card-text',c.css);
+ /* contrasting outline keeps the text readable over any artwork */
+ el.style.setProperty('--card-halo','0 0 .5cqw '+h+',0 0 .5cqw '+h+',0 0 1cqw '+h);
+}
+let viewedCard=null;
+function syncColorBar(){
+ const c=viewedCard;if(!c)return;
+ const set=Number.isFinite(c.colorPos);
+ $('colorSlider').value=set?c.colorPos:0;
+ $('colorSlider').style.setProperty('--thumb',set?cardColor(c.colorPos).css:'#0d0e10');
+ $('colorReset').disabled=!set;
+ applyCardColor($('viewerCard'),c);
+}
 function showOriginal(card){
  if(!card)return;
  const wrap=$('viewerCard');wrap.innerHTML='';
  const im=document.createElement('img');im.alt='Edited card fitted to the screen';im.src=card.image;
  im.onload=fitViewerCard;
  wrap.append(im);addCardOverlays(wrap,card);addTipRegions(wrap,card);hideTip();
+ viewedCard=card;applyCardColor(wrap,card);
+ /* library previews are read-only, so no slider there */
+ $('colorBar').hidden=!state.cards.includes(card);syncColorBar();
  $('viewerTitle').textContent=(card.fields?.name||card.originalName||'Card')+' · tap anywhere to close';
  $('imageViewer').classList.add('open');
  requestAnimationFrame(fitViewerCard);
@@ -1243,7 +1283,7 @@ function renderActive(){
  if(card){
   const mini=document.createElement('div');mini.className='mini-preview active-mini';
   const im=document.createElement('img');im.src=card.image;im.alt=card.fields.name||'Active card';
-  syncAspect(mini,im);mini.append(im);addCardOverlays(mini,card);slot.append(mini);
+  syncAspect(mini,im);mini.append(im);addCardOverlays(mini,card);applyCardColor(mini,card);slot.append(mini);
   const name=document.createElement('div');name.className='slot-name';name.textContent=card.fields.name||'Untitled card';slot.append(name);
   const actions=document.createElement('div');actions.className='active-actions';
   const edit=document.createElement('button');edit.className='active-edit';edit.type='button';edit.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4"/><path d="M4 20l4.5-1 11-11a2.1 2.1 0 0 0-4-4l-11 11L4 20Z"/></svg>';edit.title='Edit card';edit.setAttribute('aria-label','Edit '+(card.fields.name||'card'));
@@ -1263,7 +1303,7 @@ function renderCards(){
  if(!cards.length){const e=document.createElement('div');e.className='empty';if(deckCards(selectedDeck).length){e.innerHTML='<b>All cards are in play</b>Remove a card from Active to return it to this deck.'}else{e.innerHTML='<b>This deck is empty</b>Import one or more card images to get started.'}area.append(e);return}
  const grid=document.createElement('div');grid.className='cards-grid';
  cards.forEach(c=>{const tile=document.createElement('article');tile.className='card-tile';tile.draggable=true;tile.addEventListener('dragstart',()=>{draggedId=c.id;tile.classList.add('dragging')});tile.addEventListener('dragend',()=>{draggedId=null;tile.classList.remove('dragging')});tile.addEventListener('click',e=>{if(e.target.closest('button'))return;showOriginal(c)});
- const mini=document.createElement('div');mini.className='mini-preview';const im=document.createElement('img');im.src=c.image;im.alt=c.fields.name||'Card';im.loading='lazy';syncAspect(mini,im);mini.append(im);addCardOverlays(mini,c);mini.querySelectorAll('.overlay-field').forEach(ov=>{const key=ov.classList[1];ov.title='Tap to edit '+key;ov.addEventListener('click',e=>{e.stopPropagation();openEditor(c.id,key)})});tile.append(mini);
+ const mini=document.createElement('div');mini.className='mini-preview';const im=document.createElement('img');im.src=c.image;im.alt=c.fields.name||'Card';im.loading='lazy';syncAspect(mini,im);mini.append(im);addCardOverlays(mini,c);applyCardColor(mini,c);mini.querySelectorAll('.overlay-field').forEach(ov=>{const key=ov.classList[1];ov.title='Tap to edit '+key;ov.addEventListener('click',e=>{e.stopPropagation();openEditor(c.id,key)})});tile.append(mini);
  const nm=document.createElement('div');nm.className='card-name';nm.textContent=c.fields.name||c.originalName||'Untitled card';tile.append(nm);
  const sub=document.createElement('div');sub.className='card-sub';sub.textContent='Card';tile.append(sub);
  const actions=document.createElement('div');actions.className='tile-actions';const edit=document.createElement('button');edit.className='edit-btn';edit.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4"/><path d="M4 20l4.5-1 11-11a2.1 2.1 0 0 0-4-4l-11 11L4 20Z"/></svg>';edit.title='Edit card';edit.setAttribute('aria-label','Edit '+(c.fields.name||'card'));edit.onclick=e=>{e.stopPropagation();openEditor(c.id)};const act=document.createElement('button');act.className='active-btn';act.textContent='Play';act.disabled=activeIds().length>=5;act.onclick=e=>{e.stopPropagation();addActive(c.id)};const del=document.createElement('button');del.className='danger delete-btn';del.type='button';del.title='Delete card';del.setAttribute('aria-label','Delete card');del.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';del.onclick=e=>{e.stopPropagation();deleteCardById(c.id)};actions.append(edit,act,del);tile.append(actions);grid.append(tile)});
@@ -1429,7 +1469,7 @@ async function openLibraryDeck(d){
   const body=$('libraryBody');body.innerHTML='';const grid=document.createElement('div');grid.className='cards-grid';
   cards.forEach(c=>{
    const tile=document.createElement('article');tile.className='card-tile';tile.addEventListener('click',()=>showOriginal(c));
-   const mini=document.createElement('div');mini.className='mini-preview';const im=document.createElement('img');im.src=c.image;im.alt=c.fields?.name||'Card';im.loading='lazy';syncAspect(mini,im);mini.append(im);addCardOverlays(mini,c);tile.append(mini);
+   const mini=document.createElement('div');mini.className='mini-preview';const im=document.createElement('img');im.src=c.image;im.alt=c.fields?.name||'Card';im.loading='lazy';syncAspect(mini,im);mini.append(im);addCardOverlays(mini,c);applyCardColor(mini,c);tile.append(mini);
    const nm=document.createElement('div');nm.className='card-name';nm.textContent=c.fields?.name||c.originalName||'Untitled card';tile.append(nm);
    grid.append(tile)});
   body.append(grid);$('libraryFoot').style.display='flex';
@@ -1439,7 +1479,12 @@ $('libraryBtn').onclick=openLibrary;$('closeLibrary').onclick=closeLibrary;$('li
 $('libraryImport').onclick=async()=>{if(libDeck&&await addDeckFromData(libDeck))closeLibrary()};
 $('libraryModal').addEventListener('click',e=>{if(e.target===$('libraryModal'))closeLibrary()});
 $('exportBtn').onclick=backup;$('importBackupBtn').onclick=()=>$('backupInput').click();$('backupInput').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value=''};
-$('closeEditor').onclick=$('cancelEditor').onclick=closeEditor;$('imageViewer').addEventListener('click',closeViewer);document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeEditor()}});$('saveCardBtn').onclick=saveEditor;$('deleteCardBtn').onclick=deleteCard;$('editorModal').addEventListener('click',e=>{if(e.target===$('editorModal'))closeEditor()});
+$('closeEditor').onclick=$('cancelEditor').onclick=closeEditor;$('imageViewer').addEventListener('click',closeViewer);document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeEditor()}});$('saveCardBtn').onclick=saveEditor;
+$('colorBar').addEventListener('click',e=>e.stopPropagation());
+$('colorSlider').addEventListener('input',e=>{if(!viewedCard)return;hideTip();viewedCard.colorPos=Number(e.target.value);syncColorBar()});
+$('colorSlider').addEventListener('change',()=>{save();render()});
+$('colorReset').addEventListener('click',()=>{if(!viewedCard)return;delete viewedCard.colorPos;syncColorBar();save();render()});
+$('deleteCardBtn').onclick=deleteCard;$('editorModal').addEventListener('click',e=>{if(e.target===$('editorModal'))closeEditor()});
 // Automatically keep the display awake while SysCards is visible.
 // Supported browsers (including recent Safari/iOS and Chrome/Android) use
 // the Screen Wake Lock API. The lock is released in the background and
