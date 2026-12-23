@@ -541,6 +541,9 @@ main{padding-top:18px}
 body:has(#imageViewer.open) #installAppBtn{display:none !important}
 .color-bar{display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#14171c;border-top:1px solid #343a45;color:#f1f2f4;cursor:default}
 .color-bar[hidden]{display:none}
+.color-bar button{min-height:42px}
+.color-bar #colorToggle{margin:0 auto}
+.color-bar.closed>:not(#colorToggle),.color-bar:not(.closed)>#colorToggle{display:none}
 .color-bar label{font-size:13px;white-space:nowrap}
 #colorSlider{flex:1;min-width:0;height:32px;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
 #colorSlider::-webkit-slider-runnable-track{height:14px;border-radius:7px;border:1px solid #858d98;background:linear-gradient(90deg,#000 0%,#fff 21.7%,#f00 22%,#ff0 35%,#0f0 48%,#0ff 61%,#00f 74%,#f0f 87%,#f00 100%)}
@@ -687,7 +690,7 @@ body:has(#imageViewer.open) #installAppBtn{display:none !important}
 </div>
 <div class="modal-backdrop image-viewer" id="imageViewer" aria-label="Original card image viewer">
  <div class="viewer-shell"><div class="viewer-head"><span id="viewerTitle">Card preview · tap anywhere to close</span></div><div class="viewer-scroll" id="viewerScroll"><div class="viewer-card" id="viewerCard"></div></div>
-  <div class="color-bar" id="colorBar" hidden><label for="colorSlider">Text color</label><input type="range" id="colorSlider" min="0" max="460" step="1"><button type="button" id="colorReset">Reset</button></div>
+  <div class="color-bar" id="colorBar" hidden><button type="button" id="colorToggle" aria-expanded="false">Change text color</button><label for="colorSlider">Text color</label><input type="range" id="colorSlider" min="0" max="460" step="1"><button type="button" id="colorReset">Reset</button><button type="button" id="colorDone">Done</button></div>
  </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -1140,6 +1143,8 @@ function applyCardColor(el,card){
  el.style.setProperty('--card-halo','0 0 .5cqw '+h+',0 0 .5cqw '+h+',0 0 1cqw '+h);
 }
 let viewedCard=null;
+/* the slider stays tucked away until the player asks for it */
+function setColorOpen(open){$('colorBar').classList.toggle('closed',!open);$('colorToggle').setAttribute('aria-expanded',open)}
 function syncColorBar(){
  const c=viewedCard;if(!c)return;
  const set=Number.isFinite(c.colorPos);
@@ -1156,7 +1161,7 @@ function showOriginal(card){
  wrap.append(im);addCardOverlays(wrap,card);addTipRegions(wrap,card);hideTip();
  viewedCard=card;applyCardColor(wrap,card);
  /* library previews are read-only, so no slider there */
- $('colorBar').hidden=!state.cards.includes(card);syncColorBar();
+ $('colorBar').hidden=!state.cards.includes(card);setColorOpen(false);syncColorBar();
  $('viewerTitle').textContent=(card.fields?.name||card.originalName||'Card')+' · tap anywhere to close';
  $('imageViewer').classList.add('open');
  requestAnimationFrame(fitViewerCard);
@@ -1481,6 +1486,8 @@ $('libraryModal').addEventListener('click',e=>{if(e.target===$('libraryModal'))c
 $('exportBtn').onclick=backup;$('importBackupBtn').onclick=()=>$('backupInput').click();$('backupInput').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value=''};
 $('closeEditor').onclick=$('cancelEditor').onclick=closeEditor;$('imageViewer').addEventListener('click',closeViewer);document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeEditor()}});$('saveCardBtn').onclick=saveEditor;
 $('colorBar').addEventListener('click',e=>e.stopPropagation());
+$('colorToggle').addEventListener('click',()=>setColorOpen(true));
+$('colorDone').addEventListener('click',()=>setColorOpen(false));
 $('colorSlider').addEventListener('input',e=>{if(!viewedCard)return;hideTip();viewedCard.colorPos=Number(e.target.value);syncColorBar()});
 $('colorSlider').addEventListener('change',()=>{save();render()});
 $('colorReset').addEventListener('click',()=>{if(!viewedCard)return;delete viewedCard.colorPos;syncColorBar();save();render()});
