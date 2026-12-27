@@ -1174,17 +1174,17 @@ function closeViewer(){hideTip();$('imageViewer').classList.remove('open');$('vi
 const CARD_TIPS={
  name:{title:'Name',desc:'Name of the Entity on this card.'},
  tag:{title:'#',desc:'"#" represents the Creature that owns this card. Leave blank on the Creature Card or write the Creature name again.'},
- info:{title:'Info',desc:'All properties of the entity on this card are written here.'},
- pow:{title:'Power Translation',desc:'Name of the main energy produced and available to the entity on this card.'},
- vel:{title:'Velocity Translation',desc:'Name of the main energy used by the entity on this card to ensure its velocity.'},
- fcs:{title:'Focus Translation',desc:'Name of the main energy used by the entity on this card to ensure its focus.'},
- powCircle:{title:'Power',desc:'Power is the maximum energy amount produced by the entity on this card, available to the entity at all times.'},
- velCircle:{title:'Velocity',desc:'Velocity represents the number of consecutive actions the entity on this card can execute in one round.'},
- fcsCircle:{title:'Focus',desc:'Focus represents the number of simultaneous actions the entity on this card can execute at the same time.'},
- efc:{title:'#efc / con / int',desc:'CreCard: Condition. Condition of the entity on this CreCard.\nCapCard: Efficiency. Efficiency of the entity that owns this CapCard. (check the "#" tab to see the entity owning this card).\nTCard: Integrity. Integrity of the tool on this Card.'},
- softRes:{title:'Crucial Zone Resistance',desc:'Resistance of the Crucial Zone of the Entity on this card.'},
- firmRes:{title:'Functional Zone Resistance',desc:'Resistance of the Functional Zone of the Entity on this card.'},
- solidRes:{title:'Safe Zone Resistance',desc:'Resistance of the Safe Zone of the Entity on this card.'}
+ info:{title:'Info',desc:'All properties of the entity on this card, including the energy it uses (Stamina, Ki, Chakra, fuel, electricity, nuclear, etc.), written without amounts.'},
+ pow:{title:'Power Translation',desc:'What Power is called on this card (Strength, Ki, Chakra, etc.).'},
+ vel:{title:'Velocity Translation',desc:'What Velocity is called on this card (Speed, Reflexes, Agility, etc.).'},
+ fcs:{title:'Focus Translation',desc:'What Focus is called on this card (Awareness, Intelligence, Perception, etc.).'},
+ powCircle:{title:'Power',desc:'Raw Power this card can exert. It affects the result, never the priority, and damage does not lower it.\nCapCard: may exceed the Creature\'s Power thanks to technique.'},
+ velCircle:{title:'Velocity',desc:'Number of consecutive Acts in one Round. Higher Velocity goes first and is never Challenged by lower Velocity. Damage does not lower it.'},
+ fcsCircle:{title:'Focus',desc:'1 means one Act at a time; each point above adds one simultaneous Act. At equal Velocity, a CapCard with higher Focus has priority without a Challenge. Damage does not lower it.'},
+ efc:{title:'#efc / con / int',desc:'CreCard: Condition. State of the energy that feeds all Qualities. Losing it lowers the CapCards by the same amount.\nCapCard: Efficiency. The minimum Dice Result of the owner (see the "#" tab).\nTCard: Integrity. Losing it lowers any CapCard using the tool.'},
+ softRes:{title:'Crucial Zone Resistance',desc:'Raw Resistance of the Crucial Zone. Damage does not lower it.\nCapCard: defensive technique.\nTCard: structural or protective function.'},
+ firmRes:{title:'Functional Zone Resistance',desc:'Raw Resistance of the Functional Zone. Damage does not lower it.\nCapCard: defensive technique.\nTCard: structural or protective function.'},
+ solidRes:{title:'Safe Zone Resistance',desc:'Raw Resistance of the Safe Zone. Damage does not lower it.\nCapCard: defensive technique.\nTCard: structural or protective function.'}
 };
 /* press regions = the editing boxes: [centre-left %, centre-top %, width %, height %] of the card */
 const TIP_GEO={
