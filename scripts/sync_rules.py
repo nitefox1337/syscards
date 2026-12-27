@@ -127,7 +127,7 @@ def main() -> None:
         text = block.get_text(" ", strip=True)
         if not text:
             continue
-        chapter_index = identify_chapter(text)
+        chapter_index = identify_chapter(text) if block.name == "h3" else None
         if chapter_index is not None:
             current = chapter_index
             found.add(chapter_index)
