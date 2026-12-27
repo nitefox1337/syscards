@@ -1175,9 +1175,6 @@ const CARD_TIPS={
  name:{title:'Name',desc:'Name of the Entity on this card.'},
  tag:{title:'#',desc:'"#" represents the Creature that owns this card. Leave blank on the Creature Card or write the Creature name again.'},
  info:{title:'Info',desc:'All properties of the entity on this card, including the energy it uses (Stamina, Ki, Chakra, fuel, electricity, nuclear, etc.), written without amounts.'},
- pow:{title:'Power Translation',desc:'What Power is called on this card (Strength, Ki, Chakra, etc.).'},
- vel:{title:'Velocity Translation',desc:'What Velocity is called on this card (Speed, Reflexes, Agility, etc.).'},
- fcs:{title:'Focus Translation',desc:'What Focus is called on this card (Awareness, Intelligence, Perception, etc.).'},
  powCircle:{title:'Power',desc:'Raw Power this card can exert. It affects the result, never the priority, and damage does not lower it.\nCapCard: may exceed the Creature\'s Power thanks to technique.'},
  velCircle:{title:'Velocity',desc:'Number of consecutive Acts in one Round. Higher Velocity goes first and is never Challenged by lower Velocity. Damage does not lower it.'},
  fcsCircle:{title:'Focus',desc:'1 means one Act at a time; each point above adds one simultaneous Act. At equal Velocity, a CapCard with higher Focus has priority without a Challenge. Damage does not lower it.'},
@@ -1216,7 +1213,9 @@ function showTip(key,val,anchor){
 }
 function addTipRegions(wrap,card){
  const f=card.fields||{};
- Object.entries(TIP_GEO).forEach(([key,g])=>{
+ Object.entries(TIP_GEO).forEach(([region,g])=>{
+  /* the translation tabs share the tooltip (and value) of their circle */
+  const key={pow:'powCircle',vel:'velCircle',fcs:'fcsCircle'}[region]||region;
   const r=document.createElement('div');r.className='tip-region';r.dataset.tip=key;
   r.style.left=g[0]+'%';r.style.top=g[1]+'%';r.style.width=g[2]+'%';r.style.height=g[3]+'%';
   const val=()=>String((key==='firmRes'?(f.firmRes||f.res):f[key])||'').trim();
