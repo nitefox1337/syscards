@@ -253,27 +253,6 @@ main{padding-top:18px}
   top: 75.5%;
   width: 43%;
 }
-.preview .overlay-field.powCircle, .mini-preview .overlay-field.powCircle,
-.active-mini .overlay-field.powCircle, .viewer-card .overlay-field.powCircle,
-#editorModal .editor-overlay-input.powCircle {
-  left: 12.07%;
-  top: 57.2%;
-  width: 14%;
-}
-.preview .overlay-field.velCircle, .mini-preview .overlay-field.velCircle,
-.active-mini .overlay-field.velCircle, .viewer-card .overlay-field.velCircle,
-#editorModal .editor-overlay-input.velCircle {
-  left: 12.07%;
-  top: 66.4%;
-  width: 14%;
-}
-.preview .overlay-field.fcsCircle, .mini-preview .overlay-field.fcsCircle,
-.active-mini .overlay-field.fcsCircle, .viewer-card .overlay-field.fcsCircle,
-#editorModal .editor-overlay-input.fcsCircle {
-  left: 12.07%;
-  top: 75.5%;
-  width: 14%;
-}
 .preview .overlay-field.efc, .mini-preview .overlay-field.efc,
 .active-mini .overlay-field.efc, .viewer-card .overlay-field.efc,
 #editorModal .editor-overlay-input.efc {
@@ -612,9 +591,6 @@ body:has(#imageViewer.open) #installAppBtn{display:none !important}
       <div class="overlay-field pow" data-overlay="pow"></div>
       <div class="overlay-field vel" data-overlay="vel"></div>
       <div class="overlay-field fcs" data-overlay="fcs"></div>
-      <div class="overlay-field powCircle" data-overlay="powCircle"></div>
-      <div class="overlay-field velCircle" data-overlay="velCircle"></div>
-      <div class="overlay-field fcsCircle" data-overlay="fcsCircle"></div>
       <div class="overlay-field efc" data-overlay="efc"></div>
       <div class="overlay-field softRes" data-overlay="softRes"></div>
       <div class="overlay-field firmRes" data-overlay="firmRes"></div>
@@ -628,9 +604,6 @@ body:has(#imageViewer.open) #installAppBtn{display:none !important}
       <div class="field"><label for="editPow">POW value</label><input id="editPow" placeholder="Value"></div>
       <div class="field"><label for="editVel">VEL value</label><input id="editVel" placeholder="Value"></div>
       <div class="field"><label for="editFcs">FCS value</label><input id="editFcs" placeholder="Value"></div>
-      <div class="field"><label for="editPowCircle">POW circle</label><input id="editPowCircle" placeholder="POW"></div>
-      <div class="field"><label for="editVelCircle">VEL circle</label><input id="editVelCircle" placeholder="VEL"></div>
-      <div class="field"><label for="editFcsCircle">FCS circle</label><input id="editFcsCircle" placeholder="FCS"></div>
       <div class="field"><label for="editEfc"></label><input id="editEfc" placeholder="e.g. 75%"></div>
       <div class="field"><label for="editSoftRes">Crucial resistance</label><input id="editSoftRes" placeholder="Value"></div>
       <div class="field"><label for="editFirmRes">Functional resistance</label><input id="editFirmRes" placeholder="Value"></div>
@@ -980,24 +953,6 @@ a.rules-button:active { transform: translateY(1px); }
 .viewer-card .overlay-field.pow,
 #editorModal .editor-overlay-input.pow{left:43.8% !important;top:62.511% !important;width:27% !important;font-size:4.12cqw !important;}
 #editorModal .editor-overlay-input.pow{height:5.2% !important;}
-.preview .overlay-field.fcsCircle,
-.mini-preview .overlay-field.fcsCircle,
-.active-mini .overlay-field.fcsCircle,
-.viewer-card .overlay-field.fcsCircle,
-#editorModal .editor-overlay-input.fcsCircle{left:11.949% !important;top:46.92% !important;width:9.5% !important;font-size:4.12cqw !important;}
-#editorModal .editor-overlay-input.fcsCircle{height:4.0% !important;}
-.preview .overlay-field.velCircle,
-.mini-preview .overlay-field.velCircle,
-.active-mini .overlay-field.velCircle,
-.viewer-card .overlay-field.velCircle,
-#editorModal .editor-overlay-input.velCircle{left:16.171% !important;top:54.462% !important;width:9.5% !important;font-size:4.12cqw !important;}
-#editorModal .editor-overlay-input.velCircle{height:4.0% !important;}
-.preview .overlay-field.powCircle,
-.mini-preview .overlay-field.powCircle,
-.active-mini .overlay-field.powCircle,
-.viewer-card .overlay-field.powCircle,
-#editorModal .editor-overlay-input.powCircle{left:22.394% !important;top:62.641% !important;width:11.5% !important;font-size:4.349cqw !important;}
-#editorModal .editor-overlay-input.powCircle{height:4.5% !important;}
 .preview .overlay-field.softRes,
 .mini-preview .overlay-field.softRes,
 .active-mini .overlay-field.softRes,
@@ -1187,7 +1142,7 @@ function addTipRegions(wrap,card){
   const key={pow:'powCircle',vel:'velCircle',fcs:'fcsCircle'}[region]||region;
   const r=document.createElement('div');r.className='tip-region';r.dataset.tip=key;
   r.style.left=g[0]+'%';r.style.top=g[1]+'%';r.style.width=g[2]+'%';r.style.height=g[3]+'%';
-  const val=()=>String((key==='firmRes'?(f.firmRes||f.res):f[key])||'').trim();
+  const val=()=>String((key==='firmRes'?(f.firmRes||f.res):f[key.replace('Circle','')])||'').trim();
   r.addEventListener('pointerdown',e=>{
    if(e.pointerType==='mouse'&&e.button!==0)return;
    clearTimeout(tipTimer);tipStart={x:e.clientX,y:e.clientY};
@@ -1243,7 +1198,7 @@ function syncAspect(container,im){
 }
 function addCardOverlays(container,card,includeEfc=true){
  const f=card.fields||{};
- const keys=['name','tag','info','pow','vel','fcs','powCircle','velCircle','fcsCircle','efc','softRes','firmRes','solidRes'];
+ const keys=['name','tag','info','pow','vel','fcs','efc','softRes','firmRes','solidRes'];
  keys.forEach(key=>{
   const ov=document.createElement('div');
   ov.dataset.overlay=key;ov.className='overlay-field '+key+(['left1','left2','left3','right1','right2','right3','blockL1','blockR1','blockL2','blockR2'].includes(key)?' side-field':'');
@@ -1285,7 +1240,7 @@ function renderCards(){
 function addActive(id,slotIndex){const card=state.cards.find(c=>c.id===id);if(!card)return;if(card.deckId!==selectedDeck){toast('Move to this deck first');return}let a=activeIds().filter(x=>x!==id);if(a.length>=5){toast('Active field is full (5 cards maximum)');return}if(Number.isInteger(slotIndex))a.splice(Math.min(slotIndex,a.length),0,id);else a.push(id);state.active[selectedDeck]=a.slice(0,5);save();render()}
 function removeActive(id){state.active[selectedDeck]=activeIds().filter(x=>x!==id);save();render();toast('Removed from Active')}
 function openEditor(id,focusKey=null){const c=state.cards.find(x=>x.id===id);if(!c)return;editingId=id;const f=c.fields||{};$('editorTitle').textContent='Edit card';$('previewImage').src=c.image;syncAspect($('cardPreview'),$('previewImage'));
- const map={name:'editName',tag:'editTag',info:'editInfo',pow:'editPow',vel:'editVel',fcs:'editFcs',powCircle:'editPowCircle',velCircle:'editVelCircle',fcsCircle:'editFcsCircle',efc:'editEfc',softRes:'editSoftRes',firmRes:'editFirmRes',solidRes:'editSolidRes'};Object.entries(map).forEach(([k,v])=>$(v).value=f[k]||'');
+ const map={name:'editName',tag:'editTag',info:'editInfo',pow:'editPow',vel:'editVel',fcs:'editFcs',efc:'editEfc',softRes:'editSoftRes',firmRes:'editFirmRes',solidRes:'editSolidRes'};Object.entries(map).forEach(([k,v])=>$(v).value=f[k]||'');
  const sel=$('editDeck');sel.innerHTML='';state.decks.forEach(d=>{const o=document.createElement('option');o.value=d.id;o.textContent=d.name;sel.append(o)});sel.value=c.deckId;
  Object.entries(map).forEach(([k,v])=>$(v).oninput=()=>updatePreview());
  updatePreview();
@@ -1297,7 +1252,7 @@ function openEditor(id,focusKey=null){const c=state.cards.find(x=>x.id===id);if(
   if(key==='name')field.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
   field.className='overlay-field editor-overlay-input '+key+
    (['left1','left2','left3','right1','right2','right3','blockL1','blockR1','blockL2','blockR2'].includes(key)?' side-field':'');
-  const labels={name:'Name',tag:'#',info:'Info',pow:'POW',vel:'VEL',fcs:'FCS',powCircle:'POW',velCircle:'VEL',fcsCircle:'FCS',efc:'',softRes:'Crucial',firmRes:'Functional',solidRes:'Safe'};
+  const labels={name:'Name',tag:'#',info:'Info',pow:'POW',vel:'VEL',fcs:'FCS',efc:'',softRes:'Crucial',firmRes:'Functional',solidRes:'Safe'};
   field.value=$(targetId).value;
   field.placeholder=labels[key]??key;
   field.setAttribute('aria-label',labels[key]||key);
@@ -1310,7 +1265,7 @@ function openEditor(id,focusKey=null){const c=state.cards.find(x=>x.id===id);if(
 }
 function updatePreview(){
  const vals={name:$('editName').value,tag:$('editTag').value,info:$('editInfo').value,
- pow:$('editPow').value,vel:$('editVel').value,fcs:$('editFcs').value,powCircle:$('editPowCircle').value,velCircle:$('editVelCircle').value,fcsCircle:$('editFcsCircle').value,efc:$('editEfc').value,
+ pow:$('editPow').value,vel:$('editVel').value,fcs:$('editFcs').value,efc:$('editEfc').value,
  softRes:$('editSoftRes').value,firmRes:$('editFirmRes').value,solidRes:$('editSolidRes').value};
  Object.entries(vals).forEach(([k,v])=>{const el=document.querySelector('#cardPreview [data-overlay="'+k+'"]');if(el)el.textContent=v});
 }
@@ -1320,7 +1275,7 @@ function saveEditor(){
  const oldDeck=c.deckId,newDeck=$('editDeck').value;
  if(newDeck!==oldDeck&&deckCards(newDeck).length>=MAX_DECK_CARDS){toast('That deck is full ('+MAX_DECK_CARDS+' cards maximum)');return}
  c.fields={name:$('editName').value.trim(),tag:$('editTag').value.trim(),info:$('editInfo').value.trim(),
- pow:$('editPow').value.trim(),vel:$('editVel').value.trim(),fcs:$('editFcs').value.trim(),powCircle:$('editPowCircle').value.trim(),velCircle:$('editVelCircle').value.trim(),fcsCircle:$('editFcsCircle').value.trim(),efc:$('editEfc').value.trim(),
+ pow:$('editPow').value.trim(),vel:$('editVel').value.trim(),fcs:$('editFcs').value.trim(),efc:$('editEfc').value.trim(),
  softRes:$('editSoftRes').value.trim(),firmRes:$('editFirmRes').value.trim(),solidRes:$('editSolidRes').value.trim()};
  c.deckId=newDeck;if(oldDeck!==newDeck){state.active[oldDeck]=(state.active[oldDeck]||[]).filter(x=>x!==c.id)}
  save();closeEditor();render();toast('Card saved')
