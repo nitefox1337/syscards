@@ -19,8 +19,8 @@ canvas{display:block;width:100%;height:100%}
 <div id="tray"><canvas id="nap"></canvas><div id="c"></div>
 <div id="result" aria-live="polite"><b id="num"></b><span id="detail"></span></div>
 <div id="bar"><button id="throw">Throw</button><button id="close">Close</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
+<script src="three.min.js"></script>
+<script src="cannon.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 if(!window.THREE||!window.CANNON){$('open').textContent='Dice could not load. Check your connection.';$('open').disabled=true}
@@ -31,7 +31,7 @@ const H=1.15,c36=Math.cos(Math.PI/5),Z=H*(1-c36)/(1+c36),V=[];
 for(let i=0;i<10;i++){const a=i*Math.PI/5;V.push([Math.cos(a),i%2?-Z:Z,Math.sin(a)])}
 V.push([0,H,0],[0,-H,0]);
 const F=[];
-for(let i=0;i<10;i+=2){F.push([10,i,i+1,i+2]);F.push([11,i+1,i+2,i+3].map((v,k)=>k?v%10:v))}
+for(let i=0;i<10;i+=2){F.push([10,i,i+1,(i+2)%10]);F.push([11,i+1,i+2,i+3].map((v,k)=>k?v%10:v))}
 const vec=i=>new THREE.Vector3(...V[i]);
 const normals=F.map(f=>{const n=vec(f[2]).sub(vec(f[1])).cross(vec(f[3]).sub(vec(f[1]))).normalize();
   if(n.dot(vec(f[2]))<0){n.negate();f.splice(1,3,f[3],f[2],f[1])}return n});
@@ -50,34 +50,85 @@ function makeDie(labels){
     const p=f.map(vec),n=normals[k];
     const mid=p.reduce((s,v)=>s.add(v),new THREE.Vector3()).multiplyScalar(.25);
     const up=p[0].clone().sub(mid);up.addScaledVector(n,-up.dot(n)).normalize();
-    const right=up.clone().cross(n),pos=[],uv=[];
-    [0,1,2,0,2,3].forEach(i=>{const d=p[i].clone().sub(mid);pos.push(p[i].x,p[i].y,p[i].z);uv.push(.5+d.dot(right)*.8,.5+d.dot(up)*.8)});
-    const geo=new THREE.BufferGeometry();
-    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-    geo.computeVertexNormals();
-    const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:faceTexture(labels[k]),metalness:1,roughness:.2,envMapIntensity:1.2}));
+    const right=up.clone().cross(n);
+    const geo=cache[k]||(cache[k]=rounded(p,mid,right,up));
+    const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:faceTexture(labels[k]),metalness:1,roughness:.07,envMapIntensity:1.15}));
     m.castShadow=true;mesh.add(m);
   });
-  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mergeHull()),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.35})));
   scene.add(mesh);
   const shape=new CANNON.ConvexPolyhedron(V.map(v=>new CANNON.Vec3(...v)),F.map(f=>f.slice()));
-  const body=new CANNON.Body({mass:1,shape,linearDamping:.1,angularDamping:.15});
+  const body=new CANNON.Body({mass:1,shape,linearDamping:.1,angularDamping:.15,collisionFilterGroup:2,collisionFilterMask:1});
   body.addEventListener('collide',e=>clink(Math.abs(e.contact.getImpactVelocityAlongNormal())));
   world.addBody(body);
   return{mesh,body,labels};
 }
-function mergeHull(){
-  const g=new THREE.BufferGeometry(),p=[];
-  F.forEach(f=>[0,1,2,0,2,3].forEach(i=>p.push(...V[f[i]])));
-  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));return g;
+// rounded edges: a smaller die, inflated by a ball of radius R
+const cache=[],R=.14,N=16,D=vec(F[0][1]).dot(normals[0]);
+function rounded(p,mid,right,up){
+  const pos=[],nor=[],uv=[];
+  function add(v){
+    const q=v.clone(),fix=normals.map(()=>new THREE.Vector3());
+    for(let it=0;it<20;it++)normals.forEach((n,k)=>{
+      const y=q.clone().add(fix[k]),over=Math.max(0,y.dot(n)-(D-R));
+      q.copy(y).addScaledVector(n,-over);fix[k].copy(y).sub(q)});
+    const out=v.clone().sub(q).normalize(),s=q.addScaledVector(out,R),d=v.clone().sub(mid);
+    pos.push(s.x,s.y,s.z);nor.push(out.x,out.y,out.z);uv.push(.5+d.dot(right)*.8,.5+d.dot(up)*.8);
+  }
+  [[p[0],p[1],p[2]],[p[0],p[2],p[3]]].forEach(([a,b,c])=>{
+    const at=(i,j)=>a.clone().addScaledVector(b.clone().sub(a),i/N).addScaledVector(c.clone().sub(a),j/N);
+    for(let i=0;i<N;i++)for(let j=0;j<N-i;j++){
+      [at(i,j),at(i+1,j),at(i,j+1)].forEach(add);
+      if(j<N-i-1)[at(i+1,j),at(i+1,j+1),at(i,j+1)].forEach(add);
+    }
+  });
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  return g;
+}
+// die against die: separating axis test, then push apart and bounce
+function collideDice(){
+  const [A,B]=dice.map(d=>d.body);
+  if(A.position.distanceTo(B.position)>2.4)return;
+  const get=b=>{const q=new THREE.Quaternion().copy(b.quaternion),c=new THREE.Vector3().copy(b.position);
+    const v=V.map((_,i)=>vec(i).applyQuaternion(q).add(c));
+    const n=normals.map(x=>x.clone().applyQuaternion(q)),e=[];
+    F.forEach(f=>f.forEach((i,k)=>{const d=v[f[(k+1)%4]].clone().sub(v[i]).normalize();
+      if(!e.some(o=>Math.abs(o.dot(d))>.999))e.push(d)}));
+    return{v,n,e,c}};
+  const a=get(A),b=get(B),axes=a.n.concat(b.n);
+  a.e.forEach(x=>b.e.forEach(y=>{const z=x.clone().cross(y);if(z.lengthSq()>1e-4)axes.push(z.normalize())}));
+  let depth=1e9,axis;
+  for(const ax of axes){
+    let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;
+    for(const v of a.v){const t=v.dot(ax);a0=Math.min(a0,t);a1=Math.max(a1,t)}
+    for(const v of b.v){const t=v.dot(ax);b0=Math.min(b0,t);b1=Math.max(b1,t)}
+    const o=Math.min(a1-b0,b1-a0);
+    if(o<=0)return;
+    if(o<depth){depth=o;axis=ax}
+  }
+  const n=axis.clone();if(b.c.clone().sub(a.c).dot(n)<0)n.negate();
+  [[A,-1],[B,1]].forEach(([body,s])=>{body.position.x+=n.x*s*depth/2;body.position.y+=n.y*s*depth/2;body.position.z+=n.z*s*depth/2});
+  const speed=new THREE.Vector3().copy(B.velocity).sub(A.velocity).dot(n);
+  if(speed>=0)return;
+  const J=-speed*.7;
+  [[A,-1],[B,1]].forEach(([body,k])=>{
+    body.velocity.x+=n.x*k*J;body.velocity.y+=n.y*k*J;body.velocity.z+=n.z*k*J;
+    body.angularVelocity.x+=n.z*J*.4;body.angularVelocity.z-=n.x*J*.4;
+  });
+  clink(-speed,true);
 }
 function environment(){
-  const room=new THREE.Scene();room.background=new THREE.Color(0x30333a);
-  [[0,9,0,8,8,0xffffff],[-9,3,0,4,9,0xbfd4ff],[9,4,2,3,8,0xffe2bd],[0,3,-9,12,2,0xffffff],[0,2,9,8,1,0x999999]].forEach(([x,y,z,w,h,col])=>{
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide}));
-    m.position.set(x,y,z);m.lookAt(0,0,0);room.add(m)});
-  return new THREE.PMREMGenerator(ren).fromScene(room,.04).texture;
+  const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');
+  const sky=g.createLinearGradient(0,0,0,512);
+  [[0,'#ffffff'],[.2,'#aab2bf'],[.4,'#e9edf3'],[.55,'#7d828c'],[.75,'#b9bcc4'],[1,'#8a8d95']].forEach(([p,col])=>sky.addColorStop(p,col));
+  g.fillStyle=sky;g.fillRect(0,0,1024,512);
+  g.filter='blur(6px)';
+  [[80,40,110,260,'#ffffff'],[330,90,40,230,'#ffffff'],[560,30,190,120,'#ffffff'],[820,100,70,250,'#ffe6c4'],[250,0,60,130,'#5a606b'],[700,120,60,220,'#5a606b'],[460,180,60,180,'#cfe0ff']]
+    .forEach(([x,y,w,h,col])=>{g.fillStyle=col;g.fillRect(x,y,w,h)});
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.mapping=THREE.EquirectangularReflectionMapping;
+  return new THREE.PMREMGenerator(ren).fromEquirectangular(t).texture;
 }
 function init(){
   ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -88,10 +139,10 @@ function init(){
   const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(4,15,3);sun.castShadow=true;
   Object.assign(sun.shadow.camera,{left:-10,right:10,top:14,bottom:-14});scene.add(sun);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:.7}));
-  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-  world=new CANNON.World();world.gravity.set(0,-40,0);world.solver.iterations=20;
-  world.defaultContactMaterial.restitution=.35;world.defaultContactMaterial.friction=.25;
-  const plane=(ax,ang)=>{const b=new CANNON.Body({mass:0,shape:new CANNON.Plane()});b.quaternion.setFromAxisAngle(new CANNON.Vec3(...ax),ang);world.addBody(b);return b};
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;floor.position.y=-.03;scene.add(floor);
+  world=new CANNON.World();world.gravity.set(0,-55,0);world.solver.iterations=20;
+  world.defaultContactMaterial.restitution=.6;world.defaultContactMaterial.friction=.25;
+  const plane=(ax,ang)=>{const b=new CANNON.Body({mass:0,shape:new CANNON.Plane(),collisionFilterMask:3});b.quaternion.setFromAxisAngle(new CANNON.Vec3(...ax),ang);world.addBody(b);return b};
   plane([1,0,0],-Math.PI/2);
   walls=[plane([0,1,0],Math.PI/2),plane([0,1,0],-Math.PI/2),plane([0,1,0],0),plane([0,1,0],Math.PI)];
   dice=[makeDie([...Array(10)].map((_,i)=>i+'0')),makeDie([...Array(10)].map((_,i)=>''+i))];
@@ -107,52 +158,117 @@ function resize(){
   const n=$('nap'),g=n.getContext('2d');n.width=w;n.height=h;
   for(let i=0;i<w*h/5;i++){g.fillStyle=Math.random()<.5?'#000':'#667';g.fillRect(Math.random()*w,Math.random()*h,1,1)}
 }
-function roll(){
-  if(!ready||rolling)return;
-  rolling=true;still=0;t0=performance.now();$('num').textContent='';$('detail').textContent='';
+let rec=null,play=null;
+function simulate(){
   const r=Math.random;
   dice.forEach(({body},i)=>{
-    body.position.set(i?1.4:-1.4,5+i,1+r());
+    body.position.set(i?1.6:-1.6,4+i*1.5,1+r());
     const u=r(),a=r()*6.283,b=r()*6.283;
     body.quaternion.set(Math.sqrt(1-u)*Math.sin(a),Math.sqrt(1-u)*Math.cos(a),Math.sqrt(u)*Math.sin(b),Math.sqrt(u)*Math.cos(b));
-    body.velocity.set((r()-.5)*18,-2,-6-r()*8);
-    body.angularVelocity.set((r()-.5)*30,(r()-.5)*30,(r()-.5)*30);
-    body.wakeUp();
+    body.velocity.set((r()-.5)*24,8+r()*5,-8-r()*10);
+    body.angularVelocity.set((r()-.5)*45,(r()-.5)*45,(r()-.5)*45);
+    body.force.set(0,0,0);body.torque.set(0,0,0);
   });
+  rec={frames:[],events:[],step:0};
+  let still=0;
+  for(;rec.step<576&&still<15;rec.step++){ // 576 steps = 4.8 s
+    dice.forEach(({body})=>{body.linearDamping=rec.step>420?.7:.05;body.angularDamping=rec.step>420?.8:.08});
+    world.step(1/120);collideDice();keepInTray();
+    dice.forEach(d=>d.mesh.quaternion.copy(d.body.quaternion));
+    rec.frames.push(dice.map(d=>({p:new THREE.Vector3().copy(d.body.position),q:d.mesh.quaternion.clone()})));
+    const rest=dice.every(d=>d.body.velocity.length()<.3&&d.body.angularVelocity.length()<.4&&topFace(d).flat);
+    still=rest?still+1:0;
+  }
+  const out=rec;rec=null;return out;
 }
-function top(d){
+function roll(){
+  if(!ready||rolling)return;
+  $('num').textContent='';$('detail').textContent='';
+  let best;
+  for(let i=0;i<10;i++){ // prefer a throw that naturally lasts 3 s or more
+    const x=simulate();
+    if(!best||x.step>best.step)best=x;
+    if(best.step>=360)break;
+  }
+  play=best;play.time=Math.max(3,best.step/120);play.frame=0;play.next=0;
+  t0=performance.now();rolling=true;
+}
+function topFace(d){
   let best=-2,face=0;
   normals.forEach((n,k)=>{const y=n.clone().applyQuaternion(d.mesh.quaternion).y;if(y>best){best=y;face=k}});
   return{flat:best>.97,label:d.labels[face]};
 }
-function settle(){
-  const slow=dice.every(d=>d.body.velocity.length()<.15&&d.body.angularVelocity.length()<.2);
-  still=slow?still+1:0;
-  const late=performance.now()-t0>7000;
-  if(still<20&&!late)return;
-  const res=dice.map(top);
-  if(res.some(x=>!x.flat)){ // leaning die: nudge it and wait again
-    res.forEach((x,i)=>{if(!x.flat){const b=dice[i].body;b.velocity.set(-b.position.x,7,-b.position.z);b.angularVelocity.set(6,3,5)}});
-    still=0;t0=performance.now();return;
-  }
+function finish(){
+  const up=new THREE.Vector3(0,1,0);
+  dice.forEach(d=>{ // make sure each die lies exactly on its face
+    const q=d.mesh.quaternion;
+    const n=normals.map(x=>x.clone().applyQuaternion(q)).reduce((m,x)=>x.y>m.y?x:m);
+    q.premultiply(new THREE.Quaternion().setFromUnitVectors(n,up));d.mesh.position.y=D;
+  });
   rolling=false;
-  const total=(+res[0].label + +res[1].label)||100;
-  $('num').textContent=total+'%';$('detail').textContent=res[0].label+' + '+res[1].label;
+  const res=dice.map(topFace);
+  $('num').textContent=((+res[0].label + +res[1].label)||100)+'%';
+  $('detail').textContent=res[0].label+' + '+res[1].label;
+}
+// never let a die leave the tray
+function keepInTray(){
+  const x=walls[1].position.x,z0=walls[2].position.z,z1=walls[3].position.z;
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  dice.forEach(({body},i)=>{
+    const p=body.position,v=body.velocity,w=body.angularVelocity,q=body.quaternion;
+    if(![p.x,p.y,p.z,v.x,v.y,v.z,w.x,w.y,w.z,q.x,q.y,q.z,q.w].every(Number.isFinite)){
+      p.set(i?1.4:-1.4,3,0);v.set(0,0,0);w.set(0,0,0);q.set(0,0,0,1);return}
+    if(p.y<.6&&v.y<0)v.y=0;
+    p.x=clamp(p.x,.8-x,x-.8);p.z=clamp(p.z,z0+.8,z1-.8);p.y=clamp(p.y,.6,9);
+  });
 }
 function loop(now){
   requestAnimationFrame(loop);
-  if($('tray').style.display!=='block'){last=now;return}
-  world.step(1/120,Math.min((now-last)/1000,.05),8);last=now;
-  dice.forEach(d=>{d.mesh.position.copy(d.body.position);d.mesh.quaternion.copy(d.body.quaternion)});
-  if(rolling)settle();
+  if($('tray').style.display!=='block')return;
+  if(rolling){
+    const done=Math.min((performance.now()-t0)/1000/play.time,1),last=play.frames.length-1;
+    const at=Math.round(done*last);
+    play.frames[at].forEach((f,i)=>{dice[i].mesh.position.copy(f.p);dice[i].mesh.quaternion.copy(f.q)});
+    while(play.next<play.events.length&&play.events[play.next][0]<=at)clink(play.events[play.next][1],play.events[play.next++][2]);
+    if(done===1)finish();
+  }
   ren.render(scene,cam);
 }
-function clink(v){
-  if(!audio||v<2||performance.now()-clicked<40)return;
-  clicked=performance.now();const t=audio.currentTime;
-  [2300,3700].forEach(f=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f*(.9+Math.random()*.2);
-    g.gain.setValueAtTime(Math.min(v/150,.15),t);g.gain.exponentialRampToValueAtTime(.001,t+.09);
-    o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.1)});
+let sample=null;
+// if dice.mp3 sits next to this page, use it instead of the generated knock
+async function loadSample(){
+  try{
+    const res=await fetch('dice.mp3');if(!res.ok)return;
+    const buf=await audio.decodeAudioData(await res.arrayBuffer()),d=buf.getChannelData(0);
+    let peak=0;for(const x of d)peak=Math.max(peak,Math.abs(x));
+    if(!peak)return;
+    let start=0;while(Math.abs(d[start])<peak*.2)start++; // skip leading silence
+    sample={buf,peak,start:Math.max(0,start/buf.sampleRate-.005)};
+  }catch(e){}
+}
+let limiter=null; // lets the knock be loud without crackling
+function boost(){
+  if(!limiter){limiter=audio.createDynamicsCompressor();limiter.threshold.value=-8;limiter.ratio.value=12;limiter.connect(audio.destination)}
+  return limiter;
+}
+function clink(v,metal){
+  if(rec){if(v>=2)rec.events.push([rec.step,v,metal]);return}
+  if(!audio||v<2||performance.now()-clicked<50)return;
+  clicked=performance.now();const t=audio.currentTime,vol=Math.min(v/40,.5);
+  if(sample){
+    const src=audio.createBufferSource(),g=audio.createGain(),level=Math.min(vol*2,1)/sample.peak;
+    src.buffer=sample.buf;src.playbackRate.value=(metal?1.12:1)*(.93+Math.random()*.14);
+    g.gain.setValueAtTime(level,t);g.gain.setValueAtTime(level,t+.12);g.gain.exponentialRampToValueAtTime(.001,t+.22);
+    src.connect(g).connect(audio.destination);src.start(t,sample.start);src.stop(t+.23);return;
+  }
+  const hit=(freq,q,level,len)=>{
+    const n=Math.floor(audio.sampleRate*len),buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
+    const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+    src.buffer=buf;f.type='bandpass';f.frequency.value=freq*(.85+Math.random()*.3);f.Q.value=q;g.gain.value=level;
+    src.connect(f).connect(g).connect(boost());src.start(t);
+  };
+  hit(6400,1,vol*.7,.035); // same click for dice, floor and walls
 }
 let prev=null,shaken=0;
 function motion(e){
@@ -161,9 +277,9 @@ function motion(e){
   prev={x:a.x,y:a.y,z:a.z};
 }
 $('open').onclick=async()=>{
-  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();if(!sample)loadSample()}catch(e){}
   $('tray').style.display='block';
-  if(!ready){init();dice.forEach((d,i)=>{d.body.position.set(i?1.4:-1.4,1.2,0)})}
+  if(!ready){init();dice.forEach((d,i)=>{d.mesh.position.set(i?1.4:-1.4,D,0);d.mesh.quaternion.setFromUnitVectors(normals[0],new THREE.Vector3(0,1,0))})}
   $('detail').textContent='Shake your phone or press Throw';
   try{
     if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission){if(await DeviceMotionEvent.requestPermission()!=='granted')return}
