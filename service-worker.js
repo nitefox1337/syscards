@@ -1,10 +1,13 @@
 
-const CACHE_NAME = 'syscards-app-shell-v3';
+const CACHE_NAME = 'syscards-app-shell-v4';
 
 const APP_SHELL = [
   './',
   './index.html',
   './rules.html',
+  './dice.html',
+  './three.min.js',
+  './cannon.min.js',
   './basic-syscards.html',
   './basic-cards/crecard.png',
   './basic-cards/capcard.png',

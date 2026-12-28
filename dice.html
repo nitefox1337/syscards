@@ -281,11 +281,15 @@ $('open').onclick=async()=>{
   $('tray').style.display='block';
   if(!ready){init();dice.forEach((d,i)=>{d.mesh.position.set(i?1.4:-1.4,D,0);d.mesh.quaternion.setFromUnitVectors(normals[0],new THREE.Vector3(0,1,0))})}
   $('detail').textContent='Shake your phone or press Throw';
+  enableMotion();
+};
+async function enableMotion(){
   try{
     if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission){if(await DeviceMotionEvent.requestPermission()!=='granted')return}
     addEventListener('devicemotion',motion);
   }catch(e){}
-};
-$('throw').onclick=roll;
-$('close').onclick=()=>{$('tray').style.display='none';rolling=false};
+}
+$('throw').onclick=()=>{if(audio)audio.resume();enableMotion();roll()};
+$('close').onclick=()=>{$('tray').style.display='none';rolling=false;if(parent!==window)parent.postMessage('close-dice',location.origin)};
+if(parent!==window&&!$('open').disabled){$('home').style.display='none';$('open').onclick()}
 </script></body></html>
