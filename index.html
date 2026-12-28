@@ -367,38 +367,6 @@ main{padding-top:18px}
 }
 @media (display-mode: fullscreen){
   #installAppBtn{display:none!important}
-}\n
-
-/* Phone landscape: keep deck cards matched to Active cards and stack decks below. */
-@media (orientation: landscape) and (max-height: 600px) {
-  main {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  main > .sidebar {
-    position: static;
-    top: auto;
-  }
-  .cards-grid {
-    grid-template-columns: repeat(auto-fill, 154px);
-    justify-content: start;
-  }
-  .card-tile {
-    width: 154px;
-    min-width: 154px;
-    max-width: 154px;
-    /* Match the Active slot's inner card width exactly. */
-    padding: 7px;
-  }
-  /* Keep the deck list after the card area in landscape, as in portrait. */
-  main {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  main > .content { order: 0; }
-  main > .sidebar {
-    order: 1;
-    position: static;
-    top: auto;
-  }
 }
 
 
@@ -1388,7 +1356,8 @@ $('newDeckBtn').onclick=newDeck;$('renameDeckBtn').onclick=renameDeck;$('deleteD
 let deferredInstallPrompt = null;
 const installAppBtn = $('installAppBtn');
 const isStandaloneApp = () =>
-  window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true ||
+  (window.matchMedia('(display-mode: fullscreen)').matches && !(document.fullscreenElement || document.webkitFullscreenElement));
 
 function refreshInstallButton() {
   if (!installAppBtn) return;
@@ -1435,7 +1404,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 const fullscreenBtn=$('fullscreenBtn');
 function syncFullscreenButton(){if(isStandaloneApp()){fullscreenBtn.style.display='none';return;}const active=!!(document.fullscreenElement||document.webkitFullscreenElement);fullscreenBtn.textContent=active?'⤢':'⛶';fullscreenBtn.setAttribute('aria-pressed',String(active));fullscreenBtn.title=active?'Exit fullscreen mode':'Enter fullscreen mode';fullscreenBtn.setAttribute('aria-label',fullscreenBtn.title);}
 async function toggleFullscreen(){try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}else{const target=document.documentElement;if(target.requestFullscreen)await target.requestFullscreen();else if(target.webkitRequestFullscreen)target.webkitRequestFullscreen();else{toast('Fullscreen is not supported by this browser.');return;}}}catch(error){console.warn('Fullscreen unavailable:',error);toast('The browser could not enter fullscreen.');}syncFullscreenButton();}
-fullscreenBtn.addEventListener('click',toggleFullscreen);document.addEventListener('fullscreenchange',syncFullscreenButton);document.addEventListener('webkitfullscreenchange',syncFullscreenButton);
+fullscreenBtn.addEventListener('click',toggleFullscreen);document.addEventListener('fullscreenchange',syncFullscreenButton);document.addEventListener('webkitfullscreenchange',syncFullscreenButton);syncFullscreenButton();
 
 function exportDeck(){const d=state.decks.find(x=>x.id===selectedDeck);if(!d){toast('No deck selected');return}const cards=state.cards.filter(c=>c.deckId===d.id);if(!cards.length){toast('This deck is empty');return}const payload={format:'syscards-deck',version:1,deck:{name:d.name},cards:cards.map(c=>{const o={...c};delete o.deckId;return o})};const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});const a=document.createElement('a');const safe=d.name.replace(/[^\w\-]+/g,'_').replace(/^_+|_+$/g,'')||'deck';a.href=URL.createObjectURL(blob);a.download=safe+'.syscards.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast('Deck "'+d.name+'" exported')}
 async function addDeckFromData(d){try{if(!d||d.format!=='syscards-deck'||!d.deck||!Array.isArray(d.cards)){toast(d&&Array.isArray(d.decks)?'That is a full backup. Use Restore for it.':'That is not a SysCards deck file');return false}let name=String(d.deck.name||'Imported deck').trim()||'Imported deck';const taken=new Set(state.decks.map(x=>x.name));if(taken.has(name)){let n=2;while(taken.has(name+' ('+n+')'))n++;name=name+' ('+n+')'}const deck={id:uid(),name};const cards=d.cards.filter(c=>c&&typeof c.image==='string').map(c=>({...c,id:uid(),deckId:deck.id}));if(!cards.length)throw 0;if(cards.length>MAX_DECK_CARDS){toast('Decks are limited to '+MAX_DECK_CARDS+' cards. This one has '+cards.length+'.');return false}state.decks.push(deck);state.cards.push(...cards);selectedDeck=deck.id;await save();render();toast('Deck "'+name+'" imported ('+cards.length+' cards)');return true}catch(e){toast('That deck file is not valid or could not be saved');return false}}
