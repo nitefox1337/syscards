@@ -3,9 +3,9 @@
   "decks": [
     {
       "file": "syscards.syscards.json",
-      "name": "syscards",
+      "name": "General",
       "count": 3,
-      "v": "0a5dc229",
+      "v": "5c4b88e4",
       "coverFields": {
         "name": "CreCard",
         "tag": "",
