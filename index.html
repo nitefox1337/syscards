@@ -519,6 +519,9 @@ body:has(#imageViewer.open) #installAppBtn{display:none !important}
 #cardTip .tip-sep{height:1px;background:#3a414c;margin:8px 0}
 #cardTip .tip-desc{font-size:13px;color:#c5cad3;white-space:pre-line}
 
+/* No pull-to-refresh */
+html,body{overscroll-behavior-y:contain}
+
 /* Touch drag: no image menu or text selection on long press */
 .card-tile,.active-slot{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .card-tile img,.active-slot img{pointer-events:none;-webkit-user-drag:none}
