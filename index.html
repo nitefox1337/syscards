@@ -519,6 +519,11 @@ body:has(#imageViewer.open) #installAppBtn{display:none !important}
 #cardTip .tip-sep{height:1px;background:#3a414c;margin:8px 0}
 #cardTip .tip-desc{font-size:13px;color:#c5cad3;white-space:pre-line}
 
+/* Touch drag: no image menu or text selection on long press */
+.card-tile,.active-slot{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.card-tile img,.active-slot img{pointer-events:none;-webkit-user-drag:none}
+.card-tile.drag-ghost{position:fixed!important;z-index:1000;margin:0;pointer-events:none;opacity:.9;transform:translate(-50%,-50%) scale(.8)!important;transition:none!important;box-shadow:0 12px 30px #000a}
+
 
 /* Black Chrome startup screen */
 #startupSplash{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px;background:radial-gradient(ellipse at 50% 42%,#22252A 0%,#111316 42%,#090A0C 78%);opacity:1;visibility:visible;transition:opacity .48s ease,visibility .48s ease}
@@ -1230,12 +1235,35 @@ function renderCards(){
  const area=$('cardsArea');area.innerHTML='';const cards=availableDeckCards(selectedDeck);
  if(!cards.length){const e=document.createElement('div');e.className='empty';if(deckCards(selectedDeck).length){e.innerHTML='<b>All cards are in play</b>Remove a card from Active to return it to this deck.'}else{e.innerHTML='<b>This deck is empty</b>Import one or more card images to get started.'}area.append(e);return}
  const grid=document.createElement('div');grid.className='cards-grid';
- cards.forEach(c=>{const tile=document.createElement('article');tile.className='card-tile';tile.draggable=true;tile.addEventListener('dragstart',()=>{draggedId=c.id;tile.classList.add('dragging')});tile.addEventListener('dragend',()=>{draggedId=null;tile.classList.remove('dragging')});tile.addEventListener('click',e=>{if(e.target.closest('button'))return;showOriginal(c)});
+ cards.forEach(c=>{const tile=document.createElement('article');tile.className='card-tile';tile.addEventListener('pointerdown',e=>{tile.draggable=e.pointerType==='mouse'});tile.addEventListener('dragstart',()=>{draggedId=c.id;tile.classList.add('dragging')});tile.addEventListener('dragend',()=>{draggedId=null;tile.classList.remove('dragging')});tile.addEventListener('click',e=>{if(e.target.closest('button'))return;showOriginal(c)});
  const mini=document.createElement('div');mini.className='mini-preview';const im=document.createElement('img');im.src=c.image;im.alt=c.fields.name||'Card';im.loading='lazy';syncAspect(mini,im);mini.append(im);addCardOverlays(mini,c);applyCardColor(mini,c);mini.querySelectorAll('.overlay-field').forEach(ov=>{const key=ov.classList[1];ov.title='Tap to edit '+key;ov.addEventListener('click',e=>{e.stopPropagation();openEditor(c.id,key)})});tile.append(mini);
  const nm=document.createElement('div');nm.className='card-name';nm.textContent=c.fields.name||c.originalName||'Untitled card';tile.append(nm);
  const sub=document.createElement('div');sub.className='card-sub';sub.textContent='Card';tile.append(sub);
  const actions=document.createElement('div');actions.className='tile-actions';const edit=document.createElement('button');edit.className='edit-btn';edit.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4"/><path d="M4 20l4.5-1 11-11a2.1 2.1 0 0 0-4-4l-11 11L4 20Z"/></svg>';edit.title='Edit card';edit.setAttribute('aria-label','Edit '+(c.fields.name||'card'));edit.onclick=e=>{e.stopPropagation();openEditor(c.id)};const act=document.createElement('button');act.className='active-btn';act.textContent='Play';act.disabled=activeIds().length>=5;act.onclick=e=>{e.stopPropagation();addActive(c.id)};const del=document.createElement('button');del.className='danger delete-btn';del.type='button';del.title='Delete card';del.setAttribute('aria-label','Delete card');del.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';del.onclick=e=>{e.stopPropagation();deleteCardById(c.id)};actions.append(edit,act,del);tile.append(actions);grid.append(tile)});
+ grid.querySelectorAll('.card-tile').forEach((t,i)=>touchDrag(t,cards[i].id));
  area.append(grid);
+}
+// Touch screens: long-press a deck card, then drag it onto the Active window.
+function touchDrag(tile,id){
+ let timer=null,start=null,ghost=null,x=0,y=0,raf=0;
+ const zone=()=>{const hit=document.elementFromPoint(x,y),box=$('activeSlots'),panel=box.closest('.active-top,.active-panel')||box;return hit&&panel.contains(hit)?{panel,slot:hit.closest('.active-slot')}:null};
+ const clear=()=>document.querySelectorAll('.drop-active').forEach(n=>n.classList.remove('drop-active'));
+ const paint=()=>{ghost.style.left=x+'px';ghost.style.top=y+'px';clear();const z=zone();if(z)(z.slot||z.panel).classList.add('drop-active')};
+ const scroll=()=>{const d=y<60?-10:y>innerHeight-60?10:0;if(d&&!zone()){window.scrollBy(0,d);paint()}raf=requestAnimationFrame(scroll)};
+ const stop=()=>{clearTimeout(timer);cancelAnimationFrame(raf);ghost?.remove();ghost=null;start=null;tile.classList.remove('dragging');clear()};
+ tile.addEventListener('contextmenu',e=>e.preventDefault());
+ tile.addEventListener('touchstart',e=>{stop();if(e.touches.length>1||e.target.closest('button'))return;
+  x=e.touches[0].clientX;y=e.touches[0].clientY;start={x,y};
+  timer=setTimeout(()=>{const mini=tile.querySelector('.mini-preview');
+   ghost=document.createElement('div');ghost.className='card-tile drag-ghost';ghost.style.width=tile.offsetWidth+'px';ghost.append(mini.cloneNode(true));document.body.append(ghost);
+   tile.classList.add('dragging');navigator.vibrate?.(30);paint();raf=requestAnimationFrame(scroll)},350);
+ },{passive:true});
+ tile.addEventListener('touchmove',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;
+  if(ghost){e.preventDefault();paint()}else if(start&&Math.hypot(x-start.x,y-start.y)>10)clearTimeout(timer);
+ },{passive:false});
+ tile.addEventListener('touchend',e=>{if(!ghost){stop();return}e.preventDefault();const z=zone();stop();
+  if(z){const i=z.slot?[...$('activeSlots').children].indexOf(z.slot):-1;addActive(id,i<0?undefined:i)}});
+ tile.addEventListener('touchcancel',stop);
 }
 function addActive(id,slotIndex){const card=state.cards.find(c=>c.id===id);if(!card)return;if(card.deckId!==selectedDeck){toast('Move to this deck first');return}let a=activeIds().filter(x=>x!==id);if(a.length>=5){toast('Active field is full (5 cards maximum)');return}if(Number.isInteger(slotIndex))a.splice(Math.min(slotIndex,a.length),0,id);else a.push(id);state.active[selectedDeck]=a.slice(0,5);save();render()}
 function removeActive(id){state.active[selectedDeck]=activeIds().filter(x=>x!==id);save();render();toast('Removed from Active')}
