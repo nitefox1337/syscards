@@ -148,8 +148,8 @@ main{padding-top:18px}
   html, body {
     min-height: 100%;
     height: auto;
-    overflow-y: auto;
-    overflow-x: hidden;
+    overflow-y: visible;
+    overflow-x: clip;
     -webkit-overflow-scrolling: touch;
   }
   .active-top {
@@ -520,7 +520,7 @@ body:has(#imageViewer.open) #installAppBtn{display:none !important}
 #cardTip .tip-desc{font-size:13px;color:#c5cad3;white-space:pre-line}
 
 /* No pull-to-refresh */
-html,body{overscroll-behavior-y:contain}
+html{overscroll-behavior-y:contain}
 
 /* Touch drag: no image menu or text selection on long press */
 .card-tile,.active-slot{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
