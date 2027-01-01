@@ -488,10 +488,17 @@ main{padding-top:18px}
 body:has(#imageViewer.open) #installAppBtn{display:none !important}
 .color-bar{display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#14171c;border-top:1px solid #343a45;color:#f1f2f4;cursor:default}
 .color-bar[hidden]{display:none}
+.viewer-card .card-art{position:absolute;inset:0;width:100%;height:100%;background:#020304;z-index:40;container-type:inline-size}
+.card-art img{width:100%;height:100%;object-fit:contain;-webkit-touch-callout:none}
+.card-profile{position:absolute;inset:4cqw;padding:4cqw;overflow:auto;background:#05070aeb;border:1px solid #59606d;border-radius:3cqw;color:#f1f2f4;font:3.4cqw/1.4 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+#viewerCard img,.active-slot img{pointer-events:none;-webkit-touch-callout:none}
+#viewerCard{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.swipe-hint{text-align:center;font-size:12px;color:#8b929e;padding:4px}.swipe-hint[hidden]{display:none}
+.image-viewer.flipped .viewer-head,.image-viewer.flipped .swipe-hint,.image-viewer.flipped #colorToggle,.image-viewer.flipped #diceBtn{visibility:hidden}
 .color-bar button{min-height:42px}
-.color-bar #colorToggle{margin:0 0 0 auto}.color-bar #diceBtn{margin:0 auto 0 0}
+.color-bar #editBtn{margin:0 0 0 auto}.color-bar #editBtn,.color-bar #colorToggle{background:#000;border-color:#000;color:#c9ccd2;min-width:46px;font:20px Georgia,serif}.color-bar #diceBtn{margin:0 auto 0 0}
 #diceFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#000}
-.color-bar.closed>:not(#colorToggle):not(#diceBtn),.color-bar:not(.closed)>#colorToggle,.color-bar:not(.closed)>#diceBtn{display:none}
+.color-bar.closed>:not(#colorToggle):not(#diceBtn):not(#editBtn),.color-bar:not(.closed)>#editBtn,.color-bar:not(.closed)>#colorToggle,.color-bar:not(.closed)>#diceBtn{display:none}
 .color-bar label{font-size:13px;white-space:nowrap}
 #colorSlider{flex:1;min-width:0;height:32px;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
 #colorSlider::-webkit-slider-runnable-track{height:14px;border-radius:7px;border:1px solid #858d98;background:linear-gradient(90deg,#000 0%,#fff 21.7%,#f00 22%,#ff0 35%,#0f0 48%,#0ff 61%,#00f 74%,#f0f 87%,#f00 100%)}
@@ -542,6 +549,9 @@ html{overscroll-behavior-y:contain}
 /* Shared master branding: splash and in-page footer/header mark use the same chrome asset. */
 .brand .logo{width:42px;height:42px;flex:0 0 42px;padding:0;border:1px solid #777d85;border-radius:10px;overflow:hidden;background:#090A0C;display:block;box-shadow:0 0 16px #c7ccd322}
 .brand .logo img{display:block;width:100%;height:100%;object-fit:cover}
+.active-slot{position:relative;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.active-slot .active-actions{display:none !important}
+.active-slot.show-remove .active-actions{display:flex !important;position:absolute;left:0;right:0;top:35%;justify-content:center;z-index:30}
 </style>
 
 </head>
@@ -590,6 +600,7 @@ html{overscroll-behavior-y:contain}
  <div class="modal">
   <div class="modal-head"><h3 id="editorTitle">Edit card</h3><button id="closeEditor">✕</button></div>
   <div class="modal-body">
+   <p><button type="button" id="edArtAdd">Add illustration</button> <button type="button" id="edArtRemove">Remove illustration</button></p>
    <div class="editor-layout">
     <div><div class="preview-wrap"><div class="preview" id="cardPreview">
       <img id="previewImage" alt="Card preview">
@@ -640,10 +651,18 @@ html{overscroll-behavior-y:contain}
 </div>
 <div class="modal-backdrop image-viewer" id="imageViewer" aria-label="Original card image viewer">
  <div class="viewer-shell"><div class="viewer-head"><span id="viewerTitle">Card preview · tap anywhere to close</span></div><div class="viewer-scroll" id="viewerScroll"><div class="viewer-card" id="viewerCard"></div></div>
-  <div class="color-bar" id="colorBar" hidden><button type="button" id="colorToggle" aria-expanded="false">Change text color</button><button type="button" id="diceBtn">Dice Throw</button><label for="colorSlider">Text color</label><input type="range" id="colorSlider" min="0" max="460" step="1"><button type="button" id="colorReset">Reset</button><button type="button" id="colorDone">Done</button></div>
+  <div class="swipe-hint" id="swipeHint" hidden>Swipe to flip, press and hold for profile</div>
+  <div class="color-bar" id="colorBar" hidden><button type="button" id="editBtn" aria-label="Edit" title="Edit">✎</button><button type="button" id="colorToggle" aria-expanded="false" aria-label="Text color" title="Text color">T</button><button type="button" id="diceBtn">Dice Throw</button><label for="colorSlider">Text color</label><input type="range" id="colorSlider" min="0" max="460" step="1"><button type="button" id="colorReset">Reset</button><button type="button" id="colorDone">Done</button></div>
  </div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="profileModal" style="z-index:70"><div class="modal">
+ <div class="modal-head"><h3>Profile</h3><button type="button" id="profileClose" aria-label="Close">✕</button></div>
+ <div class="modal-body"><textarea id="profileText" rows="12" style="width:100%" aria-label="Profile text"></textarea><p class="hint" id="profileCount"></p>
+  <button type="button" id="profArtAdd">Replace illustration</button> <button type="button" id="profArtRemove">Remove illustration</button></div>
+ <div class="modal-foot"><div class="right"><button type="button" id="profileSave" class="primary">Save profile</button></div></div>
+</div></div>
+<input id="artInput" type="file" accept="image/*" style="display:none">
 <div class="rules-footer">
   <a class="rules-button" href="./rules.html">SysCards Rules</a>
   <a class="rules-button" href="./basic-syscards.html">Basic SysCards</a>
@@ -1096,8 +1115,116 @@ function showOriginal(card){
  $('colorBar').hidden=!state.cards.includes(card);setColorOpen(false);syncColorBar();
  $('viewerTitle').textContent=(card.fields?.name||card.originalName||'Card')+' · tap anywhere to close';
  $('imageViewer').classList.add('open');
+ syncArtBar();
  requestAnimationFrame(fitViewerCard);
 }
+/* ===== Illustration on the back of a card (card.illustration) + profile (card.profile) ===== */
+const flippedNow=()=>!!$('viewerCard').querySelector('.card-art');
+function syncArtBar(){
+ $('swipeHint').hidden=!viewedCard.illustration;
+ $('imageViewer').classList.toggle('flipped',flippedNow());
+}
+function showArt(){
+ const box=document.createElement('div');box.className='card-art';
+ const im=document.createElement('img');im.alt='Card illustration';im.src=viewedCard.illustration;im.draggable=false;
+ box.append(im);$('viewerCard').style.position='relative';$('viewerCard').append(box);
+}
+let flipping=false;
+async function flipCard(dir=1){
+ if(flipping||!viewedCard?.illustration)return;flipping=true;hideTip();setColorOpen(false);
+ const wrap=$('viewerCard'),card=viewedCard;
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches||!wrap.animate;
+ const turn=(a,b)=>still?Promise.resolve():wrap.animate([{transform:'perspective(1400px) rotateY('+a+'deg)'},{transform:'perspective(1400px) rotateY('+b+'deg)'}],{duration:180,easing:'ease-in-out'}).finished;
+ try{
+  await turn(0,90*dir);
+  if(card===viewedCard&&$('imageViewer').classList.contains('open')){
+   const art=wrap.querySelector('.card-art');if(art)art.remove();else showArt();
+   syncArtBar();await turn(-90*dir,0);
+  }
+ }finally{flipping=false}
+}
+(function(){
+ const v=$('imageViewer');let start=null,timer=0,justOpened=false;
+ /* one tap closes the profile and stays on the illustration */
+ window.addEventListener('click',e=>{
+  const p=v.querySelector('.card-profile');if(!p||!v.contains(e.target))return;
+  e.stopPropagation();e.preventDefault();if(!justOpened)p.remove();
+ },true);
+ const end=()=>{clearTimeout(timer);start=null};
+ v.addEventListener('pointerdown',e=>{
+  justOpened=false;
+  if(v.querySelector('.card-profile')){end();return}
+  if(!$('viewerCard').contains(e.target))return;
+  start={x:e.clientX,y:e.clientY};clearTimeout(timer);
+  if(flippedNow())timer=setTimeout(()=>{
+   tipSuppressClick=true;start=null;justOpened=true;
+   const p=document.createElement('div');p.className='card-profile';p.textContent=viewedCard.profile||'No profile yet. Tap the pencil to write one.';
+   $('viewerCard').querySelector('.card-art')?.append(p);
+  },500);
+ },true);
+ v.addEventListener('pointermove',e=>{if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>10)clearTimeout(timer)});
+ v.addEventListener('pointerup',e=>{
+  if(start){const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){tipSuppressClick=true;flipCard(dx>0?1:-1)}}
+  end();
+ });
+ v.addEventListener('pointercancel',end);
+ $('viewerCard').addEventListener('contextmenu',e=>e.preventDefault());
+ $('viewerCard').addEventListener('dragstart',e=>e.preventDefault());
+})();
+/* Profile limit: what fits inside the illustration. At 1000 wide x 1542 high:
+   4% margin + 4% padding leaves 840 x 1382; 35px text at 49px per line = 28 lines. */
+const PROFILE_LINES=28;
+function profileLines(text){
+ const m=document.createElement('div');
+ m.style.cssText='position:absolute;visibility:hidden;left:0;top:0;width:840px;font:35px/49px system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere';
+ m.textContent=text+'\u200b';document.body.append(m);const n=Math.round(m.offsetHeight/49);m.remove();return text?n:0;
+}
+function limitProfile(){
+ const t=$('profileText');
+ if(profileLines(t.value)>PROFILE_LINES){
+  let lo=0,hi=t.value.length;
+  while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(profileLines(t.value.slice(0,mid))>PROFILE_LINES)hi=mid-1;else lo=mid}
+  t.value=t.value.slice(0,lo);toast('Profile is full');
+ }
+ $('profileCount').textContent=profileLines(t.value)+' of '+PROFILE_LINES+' lines used';
+}
+$('profileText').oninput=limitProfile;
+const closeProfile=()=>$('profileModal').classList.remove('open');
+$('profileClose').onclick=closeProfile;
+$('profileSave').onclick=()=>{viewedCard.profile=$('profileText').value.trimEnd();save();closeProfile();toast('Profile saved')};
+let returnId=null;
+$('editBtn').onclick=()=>{
+ const c=viewedCard;
+ if(flippedNow()){$('profileText').value=c.profile||'';limitProfile();$('profileModal').classList.add('open');return}
+ closeViewer();openEditor(c.id);returnId=c.id;syncEditorArt();
+};
+function syncEditorArt(){
+ const c=state.cards.find(x=>x.id===editingId);if(!c)return;
+ $('edArtAdd').textContent=c.illustration?'Replace illustration':'Add illustration';$('edArtRemove').hidden=!c.illustration;
+}
+/* shrink large pictures so storage and backups stay small */
+async function readArt(file){
+ const bmp=await createImageBitmap(file),k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+ const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);
+ cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);bmp.close();
+ return cv.toDataURL('image/jpeg',0.9);
+}
+let artTarget=null;
+$('edArtAdd').onclick=()=>{artTarget=state.cards.find(x=>x.id===editingId);$('artInput').click()};
+$('profArtAdd').onclick=()=>{artTarget=viewedCard;$('artInput').click()};
+$('artInput').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';
+ const card=artTarget;if(!file||!state.cards.includes(card))return;
+ try{card.illustration=await readArt(file)}catch(err){toast('That image could not be read');return}
+ save();toast('Illustration added');syncEditorArt();
+ if(card===viewedCard&&flippedNow()){$('viewerCard').querySelector('.card-art').remove();showArt()}
+};
+function removeArt(card){
+ if(!card||!confirm('Remove the illustration from this card?'))return false;
+ delete card.illustration;save();return true;
+}
+$('edArtRemove').onclick=()=>{if(removeArt(state.cards.find(x=>x.id===editingId)))syncEditorArt()};
+$('profArtRemove').onclick=()=>{if(removeArt(viewedCard)){closeProfile();$('viewerCard').querySelector('.card-art')?.remove();syncArtBar()}};
 function closeViewer(){hideTip();$('imageViewer').classList.remove('open');$('viewerCard').innerHTML='';$('viewerCard').style.width='';$('viewerCard').style.height=''}
 /* ===== Long-press tooltips on the zoomed card =====
    Hold ~0.5s on a field region of the zoomed card to see its full title, the value the player
@@ -1214,6 +1341,14 @@ function addCardOverlays(container,card,includeEfc=true){
   container.append(ov);
  });
 }
+function holdToRemove(slot){
+ let t=0,p=null;const stop=()=>clearTimeout(t);
+ slot.addEventListener('pointerdown',e=>{delete slot.dataset.held;if(e.target.closest('button'))return;p=e;stop();t=setTimeout(()=>{slot.classList.add('show-remove');slot.dataset.held='1';navigator.vibrate?.(30)},500)});
+ slot.addEventListener('pointermove',e=>{if(p&&Math.hypot(e.clientX-p.clientX,e.clientY-p.clientY)>10)stop()});
+ ['pointerup','pointercancel','pointerleave'].forEach(n=>slot.addEventListener(n,stop));
+ slot.addEventListener('contextmenu',e=>e.preventDefault());
+}
+document.addEventListener('pointerdown',e=>document.querySelectorAll('.active-slot.show-remove').forEach(s=>{if(!s.contains(e.target))s.classList.remove('show-remove')}));
 function renderActive(){
  const box=$('activeSlots');box.innerHTML='';for(let i=0;i<5;i++){const id=activeIds()[i],card=state.cards.find(c=>c.id===id);const slot=document.createElement('div');slot.className='active-slot'+(card?' filled':'');slot.dataset.slot=i;
  if(card){
@@ -1222,13 +1357,12 @@ function renderActive(){
   syncAspect(mini,im);mini.append(im);addCardOverlays(mini,card);applyCardColor(mini,card);slot.append(mini);
   const name=document.createElement('div');name.className='slot-name';name.textContent=card.fields.name||'Untitled card';slot.append(name);
   const actions=document.createElement('div');actions.className='active-actions';
-  const edit=document.createElement('button');edit.className='active-edit';edit.type='button';edit.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4"/><path d="M4 20l4.5-1 11-11a2.1 2.1 0 0 0-4-4l-11 11L4 20Z"/></svg>';edit.title='Edit card';edit.setAttribute('aria-label','Edit '+(card.fields.name||'card'));
-  edit.addEventListener('click',e=>{e.stopPropagation();openEditor(card.id)});
   const remove=document.createElement('button');remove.className='remove danger';remove.type='button';remove.title='Remove from Active';remove.setAttribute('aria-label','Remove '+(card.fields.name||'card')+' from Active');
   remove.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
   remove.addEventListener('click',e=>{e.stopPropagation();removeActive(card.id)});
-  actions.append(edit,remove);slot.append(actions);slot.title='Tap card to view edited version at original size';
-  slot.addEventListener('click',e=>{if(!e.target.closest('button'))showOriginal(card)});
+  actions.append(remove);slot.append(actions);
+  holdToRemove(slot);
+  slot.addEventListener('click',e=>{if(e.target.closest('button'))return;if(slot.dataset.held){delete slot.dataset.held;return}if(slot.classList.contains('show-remove'))slot.classList.remove('show-remove');else showOriginal(card)});
  }
  else slot.textContent='＋ Empty slot';
  slot.addEventListener('dragover',e=>{e.preventDefault();slot.classList.add('drop-active')});slot.addEventListener('dragleave',()=>slot.classList.remove('drop-active'));slot.addEventListener('drop',e=>{e.preventDefault();slot.classList.remove('drop-active');if(draggedId)addActive(draggedId,i)});
@@ -1239,10 +1373,10 @@ function renderCards(){
  if(!cards.length){const e=document.createElement('div');e.className='empty';if(deckCards(selectedDeck).length){e.innerHTML='<b>All cards are in play</b>Remove a card from Active to return it to this deck.'}else{e.innerHTML='<b>This deck is empty</b>Import one or more card images to get started.'}area.append(e);return}
  const grid=document.createElement('div');grid.className='cards-grid';
  cards.forEach(c=>{const tile=document.createElement('article');tile.className='card-tile';tile.addEventListener('pointerdown',e=>{tile.draggable=e.pointerType==='mouse'});tile.addEventListener('dragstart',()=>{draggedId=c.id;tile.classList.add('dragging')});tile.addEventListener('dragend',()=>{draggedId=null;tile.classList.remove('dragging')});tile.addEventListener('click',e=>{if(e.target.closest('button'))return;showOriginal(c)});
- const mini=document.createElement('div');mini.className='mini-preview';const im=document.createElement('img');im.src=c.image;im.alt=c.fields.name||'Card';im.loading='lazy';syncAspect(mini,im);mini.append(im);addCardOverlays(mini,c);applyCardColor(mini,c);mini.querySelectorAll('.overlay-field').forEach(ov=>{const key=ov.classList[1];ov.title='Tap to edit '+key;ov.addEventListener('click',e=>{e.stopPropagation();openEditor(c.id,key)})});tile.append(mini);
+ const mini=document.createElement('div');mini.className='mini-preview';const im=document.createElement('img');im.src=c.image;im.alt=c.fields.name||'Card';im.loading='lazy';syncAspect(mini,im);mini.append(im);addCardOverlays(mini,c);applyCardColor(mini,c);tile.append(mini);
  const nm=document.createElement('div');nm.className='card-name';nm.textContent=c.fields.name||c.originalName||'Untitled card';tile.append(nm);
  const sub=document.createElement('div');sub.className='card-sub';sub.textContent='Card';tile.append(sub);
- const actions=document.createElement('div');actions.className='tile-actions';const edit=document.createElement('button');edit.className='edit-btn';edit.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4"/><path d="M4 20l4.5-1 11-11a2.1 2.1 0 0 0-4-4l-11 11L4 20Z"/></svg>';edit.title='Edit card';edit.setAttribute('aria-label','Edit '+(c.fields.name||'card'));edit.onclick=e=>{e.stopPropagation();openEditor(c.id)};const act=document.createElement('button');act.className='active-btn';act.textContent='Play';act.disabled=activeIds().length>=5;act.onclick=e=>{e.stopPropagation();addActive(c.id)};const del=document.createElement('button');del.className='danger delete-btn';del.type='button';del.title='Delete card';del.setAttribute('aria-label','Delete card');del.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';del.onclick=e=>{e.stopPropagation();deleteCardById(c.id)};actions.append(edit,act,del);tile.append(actions);grid.append(tile)});
+ const actions=document.createElement('div');actions.className='tile-actions';const act=document.createElement('button');act.className='active-btn';act.textContent='Play';act.disabled=activeIds().length>=5;act.onclick=e=>{e.stopPropagation();addActive(c.id)};const del=document.createElement('button');del.className='danger delete-btn';del.type='button';del.title='Delete card';del.setAttribute('aria-label','Delete card');del.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';del.onclick=e=>{e.stopPropagation();deleteCardById(c.id)};actions.append(act,del);tile.append(actions);grid.append(tile)});
  grid.querySelectorAll('.card-tile').forEach((t,i)=>touchDrag(t,cards[i].id));
  area.append(grid);
 }
@@ -1300,7 +1434,7 @@ function updatePreview(){
  softRes:$('editSoftRes').value,firmRes:$('editFirmRes').value,solidRes:$('editSolidRes').value};
  Object.entries(vals).forEach(([k,v])=>{const el=document.querySelector('#cardPreview [data-overlay="'+k+'"]');if(el)el.textContent=v});
 }
-function closeEditor(){$('editorModal').classList.remove('open');editingId=null}
+function closeEditor(){$('editorModal').classList.remove('open');editingId=null;const back=returnId&&state.cards.find(c=>c.id===returnId);returnId=null;if(back)showOriginal(back)}
 function saveEditor(){
  const c=state.cards.find(x=>x.id===editingId);if(!c)return;
  const oldDeck=c.deckId,newDeck=$('editDeck').value;
