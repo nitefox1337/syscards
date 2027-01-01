@@ -1764,6 +1764,11 @@ function requestCloseProfile(){if($('profileText').value.trimEnd()!==String(view
 #cardsArea .cards-grid .card-tile{box-sizing:border-box;width:var(--slot-w,150px) !important;min-width:0 !important;max-width:none !important;padding:var(--slot-pad,7px) !important;border-width:var(--slot-border,1px) !important}
 #cardsArea{min-width:0}
 main>.content{min-width:0}
+/* Deck cards look like Active cards: no frame, same name tag */
+#cardsArea .cards-grid .card-tile,#cardsArea .cards-grid .card-tile:hover{display:flex;flex-direction:column;gap:6px;border-color:transparent !important;background:none !important;box-shadow:none !important;transform:none}
+#cardsArea .card-tile .mini-preview{border-radius:6px}
+#cardsArea .card-tile .card-name{box-sizing:border-box;width:100%;margin:0;font:400 12px/1.3 Georgia,serif;text-align:center;color:#c9ccd2;background:#0c0e12;border:1px solid #0c0e12;border-radius:9px;box-shadow:inset 0 1px #ffffff45,inset 0 -1px #0008,0 3px 8px #0006;padding:7px 6px}
+@media (orientation:landscape) and (pointer:coarse){#cardsArea .cards-grid .card-tile{gap:5px}}
 </style>
 <style id="card-pinch-zoom">
 /* two fingers zoom in and out on the card; one finger still swipes to flip */
