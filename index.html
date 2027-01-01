@@ -452,8 +452,7 @@ main{padding-top:18px}
 
 
 /* Active cards in portrait (phone or tablet): horizontal scroll strip, and each Active card is
-   at least as big as a deck card. --deck-card-w is measured from the deck grid by JS
-   (syncActiveCardWidth); the fallback only applies before the script has run. */
+   shares its size with the deck cards. */
 @media (orientation: portrait) {
   .active-slots {
     display: flex !important;
@@ -469,9 +468,9 @@ main{padding-top:18px}
   }
   .active-slot {
     box-sizing: border-box;
-    flex: 0 0 var(--deck-card-w, min(42vw, 190px)) !important;
-    width: var(--deck-card-w, min(42vw, 190px)) !important;
-    min-width: var(--deck-card-w, min(42vw, 190px)) !important;
+    flex: 0 0 min(44vw, 190px) !important;
+    width: min(44vw, 190px) !important;
+    min-width: min(44vw, 190px) !important;
     max-width: none !important;
     min-height: 0 !important;
     scroll-snap-align: start;
@@ -1335,24 +1334,17 @@ function render(){
  state.decks.forEach(d=>{const row=document.createElement('div');row.className='deck-item';const b=document.createElement('button');b.textContent=d.name;b.className=d.id===selectedDeck?'selected':'';b.onclick=()=>{selectedDeck=d.id;render()};const n=document.createElement('span');n.className='deck-count';n.textContent=availableDeckCards(d.id).length;b.append(b?document.createTextNode(''):document.createTextNode(''));row.append(b,n);list.append(row)});
  const deck=state.decks.find(d=>d.id===selectedDeck);$('deckTitle').textContent=deck?deck.name:'No deck selected';$('deckMeta').textContent=availableDeckCards(selectedDeck).length+' cards in deck · '+activeIds().length+' active · '+deckCards(selectedDeck).length+' / '+MAX_DECK_CARDS+' total';
  {const full=deckCards(selectedDeck).length>=MAX_DECK_CARDS;$('addDeckCardBtn').disabled=full;$('addDeckCardBtn').title=full?'Deck is full ('+MAX_DECK_CARDS+' cards maximum)':''}
- $('activeCount').textContent=activeIds().length+' / 5 in play';renderActive();renderCards();syncActiveCardWidth();
+ $('activeCount').textContent=activeIds().length+' / 5 in play';renderActive();renderCards();syncDeckCardSize();
 }
-/* Portrait: make each Active card at least as wide as a deck card.
-   Measures a real deck tile; if the deck area has none (empty deck), computes the same
-   width the deck grid would use (auto-fill, min 185px, gap 15px; 2 columns at <=430px). */
-function syncActiveCardWidth(){
- const root=document.documentElement;
- if(!window.matchMedia('(orientation: portrait)').matches){root.style.removeProperty('--deck-card-w');return}
- let w=0;const tile=document.querySelector('#cardsArea .card-tile');
- if(tile)w=tile.getBoundingClientRect().width;
- if(!w){const area=$('cardsArea'),W=area?area.clientWidth:0;
-  if(W){const gap=15,n=window.innerWidth<=430?2:Math.max(1,Math.floor((W+gap)/(185+gap)));w=(W-(n-1)*gap)/n}}
- if(w>0)root.style.setProperty('--deck-card-w',Math.ceil(w)+'px');else root.style.removeProperty('--deck-card-w');
+/* Deck cards copy the Active slot's size, so the two always match in any orientation. */
+function syncDeckCardSize(){
+ const slot=$('activeSlots').firstElementChild;if(!slot||!slot.offsetWidth)return;
+ const cs=getComputedStyle(slot),st=document.documentElement.style;
+ st.setProperty('--slot-w',slot.getBoundingClientRect().width+'px');
+ st.setProperty('--slot-pad',cs.paddingTop);st.setProperty('--slot-border',cs.borderTopWidth);
 }
-window.addEventListener('resize',syncActiveCardWidth);
-window.addEventListener('orientationchange',()=>setTimeout(syncActiveCardWidth,150));
-window.addEventListener('load',syncActiveCardWidth);
-if(window.ResizeObserver){const _a=document.getElementById('cardsArea');if(_a)new ResizeObserver(syncActiveCardWidth).observe(_a)}
+window.addEventListener('resize',syncDeckCardSize);
+if(window.ResizeObserver)new ResizeObserver(syncDeckCardSize).observe(document.getElementById('activeSlots'));
 function syncAspect(container,im){
  const apply=()=>{if(im.naturalWidth&&im.naturalHeight)container.style.aspectRatio=im.naturalWidth+' / '+im.naturalHeight};
  if(im.complete)apply(); else im.addEventListener('load',apply,{once:true});
@@ -1760,6 +1752,13 @@ function requestCloseProfile(){if($('profileText').value.trimEnd()!==String(view
   schedule();
 })();
 </script>
+<style id="deck-two-rows">
+/* Deck: two rows of five that scroll sideways together */
+#cardsArea .cards-grid{display:grid !important;grid-template-columns:repeat(5,var(--slot-w,150px)) !important;justify-content:start;align-items:start;gap:10px !important;overflow-x:auto;padding-bottom:8px}
+#cardsArea .cards-grid .card-tile{box-sizing:border-box;width:var(--slot-w,150px) !important;min-width:0 !important;max-width:none !important;padding:var(--slot-pad,7px) !important;border-width:var(--slot-border,1px) !important}
+#cardsArea{min-width:0}
+main>.content{min-width:0}
+</style>
 <style id="card-pinch-zoom">
 /* two fingers zoom in and out on the card; one finger still swipes to flip */
 #viewerCard,#viewerCard .card-profile{touch-action:pinch-zoom}
