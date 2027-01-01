@@ -490,7 +490,7 @@ body:has(#imageViewer.open) #installAppBtn{display:none !important}
 .color-bar[hidden]{display:none}
 .viewer-card .card-art{position:absolute;inset:0;width:100%;height:100%;background:#020304;z-index:40;container-type:inline-size}
 .card-art img{width:100%;height:100%;object-fit:contain;-webkit-touch-callout:none}
-.card-profile{position:absolute;inset:4cqw;padding:4cqw;overflow:auto;background:#05070aeb;border:1px solid #59606d;border-radius:3cqw;color:#f1f2f4;font:3.4cqw/1.4 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+.card-profile{touch-action:none;position:absolute;inset:4cqw;padding:4cqw;overflow:auto;background:#05070aeb;border:1px solid #59606d;border-radius:3cqw;color:#f1f2f4;font:3.4cqw/1.4 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
 #viewerCard img,.active-slot img{pointer-events:none;-webkit-touch-callout:none}
 #viewerCard{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .swipe-hint{text-align:center;font-size:12px;color:#8b929e;padding:4px}.swipe-hint[hidden]{display:none}
@@ -600,7 +600,7 @@ html{overscroll-behavior-y:contain}
  <div class="modal">
   <div class="modal-head"><h3 id="editorTitle">Edit card</h3><button id="closeEditor">✕</button></div>
   <div class="modal-body">
-   <p><button type="button" id="edArtAdd">Add illustration</button> <button type="button" id="edArtRemove">Remove illustration</button></p>
+   <p><button type="button" id="edArtAdd">Add illustration</button> <button type="button" id="edProfile">Edit profile</button> <button type="button" id="edArtRemove">Remove illustration</button></p>
    <div class="editor-layout">
     <div><div class="preview-wrap"><div class="preview" id="cardPreview">
       <img id="previewImage" alt="Card preview">
@@ -1121,17 +1121,28 @@ function showOriginal(card){
 /* ===== Illustration on the back of a card (card.illustration) + profile (card.profile) ===== */
 const flippedNow=()=>!!$('viewerCard').querySelector('.card-art');
 function syncArtBar(){
- $('swipeHint').hidden=!viewedCard.illustration;
+ $('swipeHint').hidden=false;$('swipeHint').textContent=viewedCard.illustration?'Swipe to flip, press and hold for profile':'Swipe to flip for profile';
  $('imageViewer').classList.toggle('flipped',flippedNow());
 }
 function showArt(){
  const box=document.createElement('div');box.className='card-art';
- const im=document.createElement('img');im.alt='Card illustration';im.src=viewedCard.illustration;im.draggable=false;
- box.append(im);$('viewerCard').style.position='relative';$('viewerCard').append(box);
+ if(viewedCard.illustration){
+  const im=document.createElement('img');im.alt='Card illustration';im.src=viewedCard.illustration;im.draggable=false;box.append(im);
+ }else{
+  /* no art: black back with the profile already showing */
+  const p=document.createElement('div');p.className='card-profile fixed';p.textContent=viewedCard.profile||'No profile yet. Tap the pencil to write one.';box.append(p);
+ }
+ $('viewerCard').style.position='relative';$('viewerCard').append(box);
+}
+function refreshArt(){
+ if($('imageViewer').classList.contains('open')){
+  if(flippedNow()){$('viewerCard').querySelector('.card-art').remove();showArt()}
+  syncArtBar();
+ }
 }
 let flipping=false;
 async function flipCard(dir=1){
- if(flipping||!viewedCard?.illustration)return;flipping=true;hideTip();setColorOpen(false);
+ if(flipping||!viewedCard)return;flipping=true;hideTip();setColorOpen(false);
  const wrap=$('viewerCard'),card=viewedCard;
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches||!wrap.animate;
  const turn=(a,b)=>still?Promise.resolve():wrap.animate([{transform:'perspective(1400px) rotateY('+a+'deg)'},{transform:'perspective(1400px) rotateY('+b+'deg)'}],{duration:180,easing:'ease-in-out'}).finished;
@@ -1147,16 +1158,16 @@ async function flipCard(dir=1){
  const v=$('imageViewer');let start=null,timer=0,justOpened=false;
  /* one tap closes the profile and stays on the illustration */
  window.addEventListener('click',e=>{
-  const p=v.querySelector('.card-profile');if(!p||!v.contains(e.target))return;
+  const p=v.querySelector('.card-profile:not(.fixed)');if(!p||!v.contains(e.target))return;
   e.stopPropagation();e.preventDefault();if(!justOpened)p.remove();
  },true);
  const end=()=>{clearTimeout(timer);start=null};
  v.addEventListener('pointerdown',e=>{
   justOpened=false;
-  if(v.querySelector('.card-profile')){end();return}
+  if(v.querySelector('.card-profile:not(.fixed)')){end();return}
   if(!$('viewerCard').contains(e.target))return;
   start={x:e.clientX,y:e.clientY};clearTimeout(timer);
-  if(flippedNow())timer=setTimeout(()=>{
+  if(flippedNow()&&viewedCard.illustration)timer=setTimeout(()=>{
    tipSuppressClick=true;start=null;justOpened=true;
    const p=document.createElement('div');p.className='card-profile';p.textContent=viewedCard.profile||'No profile yet. Tap the pencil to write one.';
    $('viewerCard').querySelector('.card-art')?.append(p);
@@ -1191,11 +1202,18 @@ function limitProfile(){
 $('profileText').oninput=limitProfile;
 const closeProfile=()=>$('profileModal').classList.remove('open');
 $('profileClose').onclick=closeProfile;
-$('profileSave').onclick=()=>{viewedCard.profile=$('profileText').value.trimEnd();save();closeProfile();toast('Profile saved')};
+$('profileSave').onclick=()=>{viewedCard.profile=$('profileText').value.trimEnd();save();closeProfile();refreshArt();toast('Profile saved')};
 let returnId=null;
+function openProfile(c){
+ $('profileText').value=c.profile||'';$('profileModal').classList.add('open');limitProfile();syncProfileArt();
+}
+function syncProfileArt(){
+ $('profArtAdd').textContent=viewedCard.illustration?'Replace illustration':'Add illustration';$('profArtRemove').hidden=!viewedCard.illustration;
+}
+$('edProfile').onclick=()=>{const c=state.cards.find(x=>x.id===editingId);if(c){viewedCard=c;openProfile(c)}};
 $('editBtn').onclick=()=>{
  const c=viewedCard;
- if(flippedNow()){$('profileText').value=c.profile||'';limitProfile();$('profileModal').classList.add('open');return}
+ if(flippedNow()){openProfile(c);return}
  closeViewer();openEditor(c.id);returnId=c.id;syncEditorArt();
 };
 function syncEditorArt(){
@@ -1217,14 +1235,14 @@ $('artInput').onchange=async e=>{
  const card=artTarget;if(!file||!state.cards.includes(card))return;
  try{card.illustration=await readArt(file)}catch(err){toast('That image could not be read');return}
  save();toast('Illustration added');syncEditorArt();
- if(card===viewedCard&&flippedNow()){$('viewerCard').querySelector('.card-art').remove();showArt()}
+ if(card===viewedCard){syncProfileArt();refreshArt()}
 };
 function removeArt(card){
  if(!card||!confirm('Remove the illustration from this card?'))return false;
  delete card.illustration;save();return true;
 }
 $('edArtRemove').onclick=()=>{if(removeArt(state.cards.find(x=>x.id===editingId)))syncEditorArt()};
-$('profArtRemove').onclick=()=>{if(removeArt(viewedCard)){closeProfile();$('viewerCard').querySelector('.card-art')?.remove();syncArtBar()}};
+$('profArtRemove').onclick=()=>{if(removeArt(viewedCard)){syncProfileArt();syncEditorArt();refreshArt()}};
 function closeViewer(){hideTip();$('imageViewer').classList.remove('open');$('viewerCard').innerHTML='';$('viewerCard').style.width='';$('viewerCard').style.height=''}
 /* ===== Long-press tooltips on the zoomed card =====
    Hold ~0.5s on a field region of the zoomed card to see its full title, the value the player
