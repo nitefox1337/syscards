@@ -1208,7 +1208,7 @@ function limitProfile(){
 }
 $('profileText').oninput=limitProfile;
 const closeProfile=()=>$('profileModal').classList.remove('open');
-$('profileClose').onclick=closeProfile;
+$('profileClose').onclick=()=>requestCloseProfile();
 $('profileSave').onclick=()=>{viewedCard.profile=$('profileText').value.trimEnd();save();closeProfile();refreshArt();toast('Profile saved')};
 let returnId=null;
 function openProfile(c){
@@ -1598,7 +1598,7 @@ $('libraryBtn').onclick=openLibrary;$('closeLibrary').onclick=closeLibrary;$('li
 $('libraryImport').onclick=async()=>{if(libDeck&&await addDeckFromData(libDeck))closeLibrary()};
 $('libraryModal').addEventListener('click',e=>{if(e.target===$('libraryModal'))closeLibrary()});
 $('exportBtn').onclick=backup;$('importBackupBtn').onclick=()=>$('backupInput').click();$('backupInput').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value=''};
-$('closeEditor').onclick=$('cancelEditor').onclick=closeEditor;$('imageViewer').addEventListener('click',closeViewer);document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeEditor()}});$('saveCardBtn').onclick=saveEditor;
+$('closeEditor').onclick=$('cancelEditor').onclick=requestCloseEditor;$('imageViewer').addEventListener('click',closeViewer);document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(discardBox){hideDiscard();return}closeViewer();requestCloseEditor()}});$('saveCardBtn').onclick=saveEditor;
 $('colorBar').addEventListener('click',e=>e.stopPropagation());
 $('colorToggle').addEventListener('click',()=>setColorOpen(true));
 /* Dice: opens dice.html over the zoomed card */
@@ -1613,7 +1613,7 @@ $('colorDone').addEventListener('click',()=>setColorOpen(false));
 $('colorSlider').addEventListener('input',e=>{if(!viewedCard)return;hideTip();viewedCard.colorPos=Number(e.target.value);syncColorBar()});
 $('colorSlider').addEventListener('change',()=>{save();render()});
 $('colorReset').addEventListener('click',()=>{if(!viewedCard)return;delete viewedCard.colorPos;syncColorBar();save();render()});
-$('deleteCardBtn').onclick=deleteCard;$('editorModal').addEventListener('click',e=>{if(e.target===$('editorModal'))closeEditor()});
+$('deleteCardBtn').onclick=deleteCard;$('editorModal').addEventListener('click',e=>{if(e.target===$('editorModal'))requestCloseEditor()});
 // Automatically keep the display awake while SysCards is visible.
 // Supported browsers (including recent Safari/iOS and Chrome/Android) use
 // the Screen Wake Lock API. The lock is released in the background and
@@ -1670,6 +1670,25 @@ load().finally(() => {
     window.setTimeout(() => splash.remove(), 550);
   }
 });
+/* ===== Ask before throwing away unsaved edits ===== */
+let discardBox=null;
+function hideDiscard(){if(discardBox){discardBox.remove();discardBox=null}}
+function askDiscard(onDiscard){
+ if(discardBox)return;
+ const box=discardBox=document.createElement('div');box.className='modal-backdrop open';box.style.zIndex=100;
+ box.innerHTML='<div class="modal" role="alertdialog" aria-label="Unsaved changes" style="max-width:360px;min-height:0;height:auto"><div class="modal-body"><p>Discard unsaved changes?</p></div><div class="modal-foot"><div class="right"><button type="button">Keep editing</button> <button type="button" class="danger">Discard</button></div></div></div>';
+ const [keep,drop]=box.querySelectorAll('button');
+ keep.onclick=hideDiscard;drop.onclick=()=>{hideDiscard();onDiscard()};
+ document.body.append(box);keep.focus();
+}
+function editorDirty(){
+ const c=state.cards.find(x=>x.id===editingId);if(!c)return false;
+ const ids={name:'editName',tag:'editTag',info:'editInfo',pow:'editPow',vel:'editVel',fcs:'editFcs',efc:'editEfc',softRes:'editSoftRes',firmRes:'editFirmRes',solidRes:'editSolidRes'};
+ return $('editDeck').value!==c.deckId||Object.entries(ids).some(([k,id])=>$(id).value.trim()!==String((c.fields||{})[k]||'').trim());
+}
+function requestCloseEditor(){if($('editorModal').classList.contains('open')&&editorDirty())askDiscard(closeEditor);else closeEditor()}
+function requestCloseProfile(){if($('profileText').value.trimEnd()!==String(viewedCard.profile||'').trimEnd())askDiscard(closeProfile);else closeProfile()}
+
 /* ===== Phone back button / back gesture closes the top layer instead of leaving the app ===== */
 (()=>{
  const isOpen=id=>$(id).classList.contains('open');
@@ -1681,23 +1700,33 @@ load().finally(() => {
   (isOpen('editorModal')?(returnId?2:1):0)+   /* editor opened from a zoomed card goes back to it */
   (isOpen('profileModal')?1:0);
  function stepBack(){
-  if(isOpen('profileModal'))closeProfile();
+  if(discardBox)hideDiscard();
+  else if(isOpen('profileModal'))requestCloseProfile();
   else if(isOpen('imageViewer'))closeViewer();
-  else if(isOpen('editorModal'))closeEditor();
+  else if(isOpen('editorModal'))requestCloseEditor();
   else if(isOpen('libraryModal')){if(inDeck())showLibraryList();else closeLibrary()}
  }
  let depth=(history.state&&history.state.syscardsDepth)||0, rewinding=false;
+ /* one extra entry under the main page, so the first back there only warns */
+ let armed=false, rearm=0;
+ const total=()=>levels()+(armed?1:0);
+ function arm(){clearTimeout(rearm);armed=true;sync()}
+ /* browsers only honour history entries added after the user has touched the page */
+ document.addEventListener('click',arm,true);
  /* keep one history entry per open level */
  function sync(){
   if(rewinding)return;
-  const want=levels();
+  const want=total();
   while(depth<want)history.pushState({syscardsDepth:++depth},'');
   if(depth>want){rewinding=true;const n=depth-want;depth=want;history.go(-n)}
  }
  window.addEventListener('popstate',e=>{
   if(rewinding){rewinding=false;sync();return}
   depth=(e.state&&e.state.syscardsDepth)||0;
-  if(levels()>depth)stepBack();
+  if(total()>depth){
+   if(levels())stepBack();
+   else{armed=false;toast('Press back again to exit');rearm=setTimeout(arm,2400)}
+  }
   sync();
  });
  const watcher=new MutationObserver(sync);
