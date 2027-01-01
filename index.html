@@ -494,10 +494,10 @@ body:has(#imageViewer.open) #installAppBtn{display:none !important}
 #viewerCard img,.active-slot img{pointer-events:none;-webkit-touch-callout:none}
 #viewerCard{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .swipe-hint{text-align:center;font-size:12px;color:#8b929e;padding:4px}.swipe-hint[hidden]{display:none}
-.image-viewer.flipped .viewer-head,.image-viewer.flipped .swipe-hint,.image-viewer.flipped #colorToggle,.image-viewer.flipped #diceBtn{visibility:hidden}
+.image-viewer.flipped .viewer-head,.image-viewer.flipped #colorToggle,.image-viewer.flipped #diceBtn{visibility:hidden}
 .color-bar button{min-height:42px}
 .color-bar #editBtn{margin:0 0 0 auto}.color-bar #editBtn,.color-bar #colorToggle{background:#000;border-color:#000;color:#c9ccd2;min-width:46px;font:20px Georgia,serif}.color-bar #diceBtn{margin:0 auto 0 0;background:#000;border-color:#000;color:#c9ccd2;min-width:46px;font:18px Georgia,serif}
-.active-slot .active-actions .remove{width:auto !important;height:auto !important;min-width:0;max-width:100%;padding:8px;font-size:12px;white-space:nowrap}
+.active-actions .deactivate{max-width:100%;padding-left:8px;padding-right:8px;white-space:nowrap;z-index:30}
 #diceFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#000}
 .color-bar.closed>:not(#colorToggle):not(#diceBtn):not(#editBtn),.color-bar:not(.closed)>#editBtn,.color-bar:not(.closed)>#colorToggle,.color-bar:not(.closed)>#diceBtn{display:none}
 .color-bar label{font-size:13px;white-space:nowrap}
@@ -1376,7 +1376,7 @@ function renderActive(){
   syncAspect(mini,im);mini.append(im);addCardOverlays(mini,card);applyCardColor(mini,card);slot.append(mini);
   const name=document.createElement('div');name.className='slot-name';name.textContent=card.fields.name||'Untitled card';slot.append(name);
   const actions=document.createElement('div');actions.className='active-actions';
-  const remove=document.createElement('button');remove.className='remove danger';remove.type='button';remove.title='Deactivate';remove.setAttribute('aria-label','Deactivate '+(card.fields.name||'card'));
+  const remove=document.createElement('button');remove.className='active-btn deactivate';remove.type='button';remove.title='Deactivate';remove.setAttribute('aria-label','Deactivate '+(card.fields.name||'card'));
   remove.textContent='Deactivate';
   remove.addEventListener('click',e=>{e.stopPropagation();removeActive(card.id)});
   actions.append(remove);slot.append(actions);
