@@ -496,7 +496,8 @@ body:has(#imageViewer.open) #installAppBtn{display:none !important}
 .swipe-hint{text-align:center;font-size:12px;color:#8b929e;padding:4px}.swipe-hint[hidden]{display:none}
 .image-viewer.flipped .viewer-head,.image-viewer.flipped .swipe-hint,.image-viewer.flipped #colorToggle,.image-viewer.flipped #diceBtn{visibility:hidden}
 .color-bar button{min-height:42px}
-.color-bar #editBtn{margin:0 0 0 auto}.color-bar #editBtn,.color-bar #colorToggle{background:#000;border-color:#000;color:#c9ccd2;min-width:46px;font:20px Georgia,serif}.color-bar #diceBtn{margin:0 auto 0 0}
+.color-bar #editBtn{margin:0 0 0 auto}.color-bar #editBtn,.color-bar #colorToggle{background:#000;border-color:#000;color:#c9ccd2;min-width:46px;font:20px Georgia,serif}.color-bar #diceBtn{margin:0 auto 0 0;background:#000;border-color:#000;color:#c9ccd2;min-width:46px;font:18px Georgia,serif}
+.active-slot .active-actions .remove{width:auto !important;height:auto !important;min-width:0;max-width:100%;padding:8px;font-size:12px;white-space:nowrap}
 #diceFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#000}
 .color-bar.closed>:not(#colorToggle):not(#diceBtn):not(#editBtn),.color-bar:not(.closed)>#editBtn,.color-bar:not(.closed)>#colorToggle,.color-bar:not(.closed)>#diceBtn{display:none}
 .color-bar label{font-size:13px;white-space:nowrap}
@@ -567,7 +568,7 @@ html{overscroll-behavior-y:contain}
 <section class="panel active-panel active-top" id="activePanel">
   <div class="active-head"><strong>◉ Active cards</strong><span id="activeCount">0 / 5 in play</span></div>
   <div id="activeSlots" class="active-slots"></div>
-  <p class="hint">Tap an active card to view its edited version at original size. Use “Remove” to take it out of Active. Drag cards here or press “Play”.</p>
+  <p class="hint">Tap an active card to view its edited version at original size. Use “Deactivate” (press and hold) to take it out of Active. Drag cards here or press “Activate”.</p>
 </section>
 <main>
   <section class="content">
@@ -652,7 +653,7 @@ html{overscroll-behavior-y:contain}
 <div class="modal-backdrop image-viewer" id="imageViewer" aria-label="Original card image viewer">
  <div class="viewer-shell"><div class="viewer-head"><span id="viewerTitle">Card preview · tap anywhere to close</span></div><div class="viewer-scroll" id="viewerScroll"><div class="viewer-card" id="viewerCard"></div></div>
   <div class="swipe-hint" id="swipeHint" hidden>Swipe to flip, press and hold for profile</div>
-  <div class="color-bar" id="colorBar" hidden><button type="button" id="editBtn" aria-label="Edit" title="Edit">✎</button><button type="button" id="colorToggle" aria-expanded="false" aria-label="Text color" title="Text color">T</button><button type="button" id="diceBtn">Dice Throw</button><label for="colorSlider">Text color</label><input type="range" id="colorSlider" min="0" max="460" step="1"><button type="button" id="colorReset">Reset</button><button type="button" id="colorDone">Done</button></div>
+  <div class="color-bar" id="colorBar" hidden><button type="button" id="editBtn" aria-label="Edit" title="Edit">✎</button><button type="button" id="colorToggle" aria-expanded="false" aria-label="Text color" title="Text color">T</button><button type="button" id="diceBtn"aria-label="Dice throw" title="Dice throw">D100</button><label for="colorSlider">Text color</label><input type="range" id="colorSlider" min="0" max="460" step="1"><button type="button" id="colorReset">Reset</button><button type="button" id="colorDone">Done</button></div>
  </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -1375,8 +1376,8 @@ function renderActive(){
   syncAspect(mini,im);mini.append(im);addCardOverlays(mini,card);applyCardColor(mini,card);slot.append(mini);
   const name=document.createElement('div');name.className='slot-name';name.textContent=card.fields.name||'Untitled card';slot.append(name);
   const actions=document.createElement('div');actions.className='active-actions';
-  const remove=document.createElement('button');remove.className='remove danger';remove.type='button';remove.title='Remove from Active';remove.setAttribute('aria-label','Remove '+(card.fields.name||'card')+' from Active');
-  remove.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
+  const remove=document.createElement('button');remove.className='remove danger';remove.type='button';remove.title='Deactivate';remove.setAttribute('aria-label','Deactivate '+(card.fields.name||'card'));
+  remove.textContent='Deactivate';
   remove.addEventListener('click',e=>{e.stopPropagation();removeActive(card.id)});
   actions.append(remove);slot.append(actions);
   holdToRemove(slot);
@@ -1388,13 +1389,13 @@ function renderActive(){
 }
 function renderCards(){
  const area=$('cardsArea');area.innerHTML='';const cards=availableDeckCards(selectedDeck);
- if(!cards.length){const e=document.createElement('div');e.className='empty';if(deckCards(selectedDeck).length){e.innerHTML='<b>All cards are in play</b>Remove a card from Active to return it to this deck.'}else{e.innerHTML='<b>This deck is empty</b>Import one or more card images to get started.'}area.append(e);return}
+ if(!cards.length){const e=document.createElement('div');e.className='empty';if(deckCards(selectedDeck).length){e.innerHTML='<b>All cards are in play</b>Deactivate a card to return it to this deck.'}else{e.innerHTML='<b>This deck is empty</b>Import one or more card images to get started.'}area.append(e);return}
  const grid=document.createElement('div');grid.className='cards-grid';
  cards.forEach(c=>{const tile=document.createElement('article');tile.className='card-tile';tile.addEventListener('pointerdown',e=>{tile.draggable=e.pointerType==='mouse'});tile.addEventListener('dragstart',()=>{draggedId=c.id;tile.classList.add('dragging')});tile.addEventListener('dragend',()=>{draggedId=null;tile.classList.remove('dragging')});tile.addEventListener('click',e=>{if(e.target.closest('button'))return;showOriginal(c)});
  const mini=document.createElement('div');mini.className='mini-preview';const im=document.createElement('img');im.src=c.image;im.alt=c.fields.name||'Card';im.loading='lazy';syncAspect(mini,im);mini.append(im);addCardOverlays(mini,c);applyCardColor(mini,c);tile.append(mini);
  const nm=document.createElement('div');nm.className='card-name';nm.textContent=c.fields.name||c.originalName||'Untitled card';tile.append(nm);
  const sub=document.createElement('div');sub.className='card-sub';sub.textContent='Card';tile.append(sub);
- const actions=document.createElement('div');actions.className='tile-actions';const act=document.createElement('button');act.className='active-btn';act.textContent='Play';act.disabled=activeIds().length>=5;act.onclick=e=>{e.stopPropagation();addActive(c.id)};const del=document.createElement('button');del.className='danger delete-btn';del.type='button';del.title='Delete card';del.setAttribute('aria-label','Delete card');del.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';del.onclick=e=>{e.stopPropagation();deleteCardById(c.id)};actions.append(act,del);tile.append(actions);grid.append(tile)});
+ const actions=document.createElement('div');actions.className='tile-actions';const act=document.createElement('button');act.className='active-btn';act.textContent='Activate';act.disabled=activeIds().length>=5;act.onclick=e=>{e.stopPropagation();addActive(c.id)};actions.append(act);tile.append(actions);grid.append(tile)});
  grid.querySelectorAll('.card-tile').forEach((t,i)=>touchDrag(t,cards[i].id));
  area.append(grid);
 }
