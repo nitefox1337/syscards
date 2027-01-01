@@ -1670,6 +1670,41 @@ load().finally(() => {
     window.setTimeout(() => splash.remove(), 550);
   }
 });
+/* ===== Phone back button / back gesture closes the top layer instead of leaving the app ===== */
+(()=>{
+ const isOpen=id=>$(id).classList.contains('open');
+ const inDeck=()=>$('libraryFoot').style.display==='flex';
+ /* how many "steps back" the current screen is from the main page */
+ const levels=()=>
+  (isOpen('libraryModal')?(inDeck()?2:1):0)+
+  (isOpen('imageViewer')?1:0)+
+  (isOpen('editorModal')?(returnId?2:1):0)+   /* editor opened from a zoomed card goes back to it */
+  (isOpen('profileModal')?1:0);
+ function stepBack(){
+  if(isOpen('profileModal'))closeProfile();
+  else if(isOpen('imageViewer'))closeViewer();
+  else if(isOpen('editorModal'))closeEditor();
+  else if(isOpen('libraryModal')){if(inDeck())showLibraryList();else closeLibrary()}
+ }
+ let depth=(history.state&&history.state.syscardsDepth)||0, rewinding=false;
+ /* keep one history entry per open level */
+ function sync(){
+  if(rewinding)return;
+  const want=levels();
+  while(depth<want)history.pushState({syscardsDepth:++depth},'');
+  if(depth>want){rewinding=true;const n=depth-want;depth=want;history.go(-n)}
+ }
+ window.addEventListener('popstate',e=>{
+  if(rewinding){rewinding=false;sync();return}
+  depth=(e.state&&e.state.syscardsDepth)||0;
+  if(levels()>depth)stepBack();
+  sync();
+ });
+ const watcher=new MutationObserver(sync);
+ ['libraryModal','imageViewer','editorModal','profileModal','libraryFoot'].forEach(id=>
+  watcher.observe($(id),{attributes:true,attributeFilter:['class','style']}));
+ sync();
+})();
 })();
 </script>
 
