@@ -1368,11 +1368,11 @@ function renderActive(){
   const name=document.createElement('div');name.className='slot-name';name.textContent=card.fields.name||'Untitled card';slot.append(name);
   slot.addEventListener('pointerdown',e=>{slot.draggable=e.pointerType==='mouse'});
   slot.addEventListener('dragstart',()=>{draggedId=card.id});slot.addEventListener('dragend',()=>{draggedId=null;document.querySelectorAll('.drop-active').forEach(n=>n.classList.remove('drop-active'))});
-  touchDrag(slot,deckZone,()=>removeActive(card.id));
+  touchDrag(slot,hit=>deckZone(hit)||activeZone(hit),z=>{if(!z.slot&&!z.panel.contains($('activeSlots')))removeActive(card.id);else if(z.slot)swapActive(card.id,activeIds()[[...$('activeSlots').children].indexOf(z.slot)])});
   slot.addEventListener('click',e=>{if(e.target.closest('button'))return;showOriginal(card)});
  }
  else slot.textContent='＋ Empty slot';
- slot.addEventListener('dragover',e=>{e.preventDefault();slot.classList.add('drop-active')});slot.addEventListener('dragleave',()=>slot.classList.remove('drop-active'));slot.addEventListener('drop',e=>{e.preventDefault();slot.classList.remove('drop-active');if(draggedId)addActive(draggedId,i)});
+ slot.addEventListener('dragover',e=>{e.preventDefault();slot.classList.add('drop-active')});slot.addEventListener('dragleave',()=>slot.classList.remove('drop-active'));slot.addEventListener('drop',e=>{e.preventDefault();slot.classList.remove('drop-active');if(!draggedId)return;if(activeIds().includes(draggedId))swapActive(draggedId,activeIds()[i]);else addActive(draggedId,i)});
  box.append(slot)}
 }
 function renderCards(){
@@ -1394,8 +1394,11 @@ function touchDrag(tile,zoneOf,onDrop){
  const zone=()=>zoneOf(document.elementFromPoint(x,y));
  const clear=()=>document.querySelectorAll('.drop-active').forEach(n=>n.classList.remove('drop-active'));
  const paint=()=>{ghost.style.left=x+'px';ghost.style.top=y+'px';clear();const z=zone();if(z)(z.slot||z.panel).classList.add('drop-active')};
- const scroll=()=>{const d=y<60?-10:y>innerHeight-60?10:0;if(d&&!zone()){window.scrollBy(0,d);paint()}raf=requestAnimationFrame(scroll)};
- const stop=()=>{clearTimeout(timer);cancelAnimationFrame(raf);ghost?.remove();ghost=null;start=null;tile.classList.remove('dragging');clear()};
+ const scroll=()=>{
+  /* slide the Active strip sideways when the dragged card is near its left or right edge */
+  const box=$('activeSlots'),r=box.getBoundingClientRect(),side=y>r.top&&y<r.bottom?(x<r.left+45?-9:x>r.right-45?9:0):0;
+  if(side&&box.scrollWidth>box.clientWidth){box.style.scrollSnapType='none';box.scrollLeft+=side;paint()}const d=y<60?-10:y>innerHeight-60?10:0;if(d&&!zone()){window.scrollBy(0,d);paint()}raf=requestAnimationFrame(scroll)};
+ const stop=()=>{clearTimeout(timer);cancelAnimationFrame(raf);ghost?.remove();ghost=null;$('activeSlots').style.scrollSnapType='';start=null;tile.classList.remove('dragging');clear()};
  tile.addEventListener('contextmenu',e=>e.preventDefault());
  tile.addEventListener('touchstart',e=>{stop();if(e.touches.length>1||e.target.closest('button'))return;
   x=e.touches[0].clientX;y=e.touches[0].clientY;start={x,y};
@@ -1414,6 +1417,8 @@ function touchDrag(tile,zoneOf,onDrop){
  deck.addEventListener('dragover',e=>{if(!mine())return;e.preventDefault();deck.classList.add('drop-active')});
  deck.addEventListener('dragleave',e=>{if(!deck.contains(e.relatedTarget))deck.classList.remove('drop-active')});
  deck.addEventListener('drop',e=>{deck.classList.remove('drop-active');if(!mine())return;e.preventDefault();const id=draggedId;draggedId=null;removeActive(id)});}
+/* two active cards trade places */
+function swapActive(a,b){const l=[...activeIds()],i=l.indexOf(a),j=l.indexOf(b);if(i<0||j<0||i===j)return;[l[i],l[j]]=[l[j],l[i]];state.active[selectedDeck]=l;save();render()}
 function addActive(id,slotIndex){const card=state.cards.find(c=>c.id===id);if(!card)return;if(card.deckId!==selectedDeck){toast('Move to this deck first');return}let a=activeIds().filter(x=>x!==id);if(a.length>=5){toast('Active field is full (5 cards maximum)');return}if(Number.isInteger(slotIndex))a.splice(Math.min(slotIndex,a.length),0,id);else a.push(id);state.active[selectedDeck]=a.slice(0,5);save();render()}
 function removeActive(id){state.active[selectedDeck]=activeIds().filter(x=>x!==id);save();render();toast('Removed from Active')}
 function openEditor(id,focusKey=null){const c=state.cards.find(x=>x.id===id);if(!c)return;editingId=id;const f=c.fields||{};$('editorTitle').textContent='Edit card';$('previewImage').src=c.image;syncAspect($('cardPreview'),$('previewImage'));
@@ -1753,6 +1758,7 @@ function requestCloseProfile(){if($('profileText').value.trimEnd()!==String(view
 })();
 </script>
 <style id="deck-two-rows">
+#activeSlots .active-slot.filled.drop-active{outline:2px dashed var(--cyan) !important;outline-offset:2px}
 /* Deck: two rows of five that scroll sideways together */
 #cardsArea .cards-grid{display:grid !important;grid-template-columns:repeat(5,var(--slot-w,150px)) !important;justify-content:start;align-items:start;gap:10px !important;overflow-x:auto;padding-bottom:8px}
 #cardsArea .cards-grid .card-tile{box-sizing:border-box;width:var(--slot-w,150px) !important;min-width:0 !important;max-width:none !important;padding:var(--slot-pad,7px) !important;border-width:var(--slot-border,1px) !important}
