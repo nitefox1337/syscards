@@ -1765,5 +1765,14 @@ function requestCloseProfile(){if($('profileText').value.trimEnd()!==String(view
   schedule();
 })();
 </script>
+<style id="card-pinch-zoom">
+/* two fingers zoom in and out on the card; one finger still swipes to flip */
+#viewerCard,#viewerCard .card-profile{touch-action:pinch-zoom}
+/* while zoomed in, one finger moves around the card */
+html.zoomed #viewerCard,html.zoomed #viewerCard .card-profile{touch-action:auto}
+</style>
+<script>
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>document.documentElement.classList.toggle('zoomed',visualViewport.scale>1.05));
+</script>
 </body>
 </html>
