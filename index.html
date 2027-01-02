@@ -1259,13 +1259,13 @@ const CARD_TIPS={
  name:{title:'Name',desc:'Name of the Entity on this card.'},
  tag:{title:'#',desc:'"#" represents the Creature that owns this card. Leave blank on the Creature Card or write the Creature name again.'},
  info:{title:'Info',desc:'All properties of the entity on this card, including the energy it uses (Stamina, Ki, Chakra, fuel, electricity, nuclear, etc.), written without amounts.'},
- powCircle:{title:'Power',desc:'Raw Power this card can exert. It affects the result, never the priority, and damage does not lower it.\nCapCard: may exceed the Creature\'s Power thanks to technique.'},
+ powCircle:{title:'Power',desc:'Power Scale this card can exert. Against Resistance: higher may break or disrupt, equal disrupts, lower does nothing. It never decides priority, and damage does not lower it.\nCapCard: may exceed the Creature\'s Power thanks to technique.'},
  velCircle:{title:'Velocity',desc:'Number of consecutive Acts in one Round. Higher Velocity goes first and is never Challenged by lower Velocity. Damage does not lower it.'},
  fcsCircle:{title:'Focus',desc:'1 means one Act at a time; each point above adds one simultaneous Act. At equal Velocity, a CapCard with higher Focus has priority without a Challenge. Damage does not lower it.'},
  efc:{title:'#efc / con / int',desc:'CreCard: Condition. State of the energy that feeds all Qualities. Losing it lowers the CapCards by the same amount.\nCapCard: Efficiency. The minimum Dice Result of the owner (see the "#" tab).\nTCard: Integrity. Losing it lowers any CapCard using the tool.'},
- softRes:{title:'Crucial Zone Resistance',desc:'Raw Resistance of the Crucial Zone. Damage does not lower it.\nCapCard: defensive technique.\nTCard: structural or protective function.'},
- firmRes:{title:'Functional Zone Resistance',desc:'Raw Resistance of the Functional Zone. Damage does not lower it.\nCapCard: defensive technique.\nTCard: structural or protective function.'},
- solidRes:{title:'Safe Zone Resistance',desc:'Raw Resistance of the Safe Zone. Damage does not lower it.\nCapCard: defensive technique.\nTCard: structural or protective function.'}
+ softRes:{title:'Crucial Zone Resistance',desc:'Resistance Scale of the Crucial Zone. Higher than the Power: no effect. Equal: disrupted. Lower: may break or be disrupted. A broken Zone loses it.\nCapCard: defensive technique.\nTCard: structural or protective function.'},
+ firmRes:{title:'Functional Zone Resistance',desc:'Resistance Scale of the Functional Zone. Higher than the Power: no effect. Equal: disrupted. Lower: may break or be disrupted. A broken Zone loses it.\nCapCard: defensive technique.\nTCard: structural or protective function.'},
+ solidRes:{title:'Safe Zone Resistance',desc:'Resistance Scale of the Safe Zone. Higher than the Power: no effect. Equal: disrupted. Lower: may break or be disrupted. A broken Zone loses it.\nCapCard: defensive technique.\nTCard: structural or protective function.'}
 };
 /* press regions = the editing boxes: [centre-left %, centre-top %, width %, height %] of the card */
 const TIP_GEO={
